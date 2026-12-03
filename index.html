@@ -10,16 +10,19 @@
 <body>
 
   <header class="navbar">
-    <a href="#" class="logo">ANI<span>VERSE</span></a>
+    <a href="#" class="logo" aria-label="AniVerse home">
+      <span class="logo-mark">🚀</span>
+      <span class="logo-text">ANI<span>VERSE</span></span>
+    </a>
 
-    <nav>
+    <nav aria-label="Main navigation">
       <a href="#home">Home</a>
       <a href="#trending">Trending</a>
       <a href="#popular">Popular</a>
       <a href="#categories">Categories</a>
     </nav>
 
-    <button class="search-btn">Search</button>
+    <button class="search-btn" type="button" aria-label="Search AniVerse">Search</button>
   </header>
 
   <main>
@@ -31,9 +34,9 @@
           Discover amazing anime, explore new worlds
           and find your next favourite series.
         </p>
-        <a href="#trending" class="main-btn">EXPLORE ANIME →</a>
+        <a href="#trending" class="main-btn">EXPLORE ANIME <span aria-hidden="true">→</span></a>
       </div>
-      <div class="hero-glow"></div>
+      <div class="hero-glow" aria-hidden="true"></div>
     </section>
 
     <section class="anime-section" id="trending">
@@ -42,38 +45,30 @@
           <p class="eyebrow">WHAT'S HOT</p>
           <h2>Trending Anime</h2>
         </div>
-        <a href="#trending">View all →</a>
+        <a href="#trending">View all <span aria-hidden="true">→</span></a>
       </div>
 
       <div class="anime-grid">
         <article class="anime-card">
-          <div class="poster poster-one">
-            <span>01</span>
-          </div>
+          <div class="poster poster-one"><span>01</span></div>
           <h3>Featured Anime</h3>
           <p>Action • Adventure</p>
         </article>
 
         <article class="anime-card">
-          <div class="poster poster-two">
-            <span>02</span>
-          </div>
+          <div class="poster poster-two"><span>02</span></div>
           <h3>Featured Anime</h3>
           <p>Fantasy • Drama</p>
         </article>
 
         <article class="anime-card">
-          <div class="poster poster-three">
-            <span>03</span>
-          </div>
+          <div class="poster poster-three"><span>03</span></div>
           <h3>Featured Anime</h3>
           <p>Action • Mystery</p>
         </article>
 
         <article class="anime-card">
-          <div class="poster poster-four">
-            <span>04</span>
-          </div>
+          <div class="poster poster-four"><span>04</span></div>
           <h3>Featured Anime</h3>
           <p>Adventure • Sci-Fi</p>
         </article>
@@ -101,14 +96,15 @@
           <h2>Popular Picks</h2>
         </div>
       </div>
-      <p class="coming-soon">
-        Your next favourite anime is waiting to be discovered.
-      </p>
+      <p class="coming-soon">Your next favourite anime is waiting to be discovered.</p>
     </section>
   </main>
 
   <footer>
-    <a href="#" class="logo">ANI<span>VERSE</span></a>
+    <a href="#" class="logo footer-logo">
+      <span class="logo-mark">🚀</span>
+      <span class="logo-text">ANI<span>VERSE</span></span>
+    </a>
     <p>Explore beyond imagination.</p>
     <p>© 2026 AniVerse. All rights reserved.</p>
   </footer>
