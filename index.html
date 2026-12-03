@@ -6,108 +6,77 @@
   <meta name="description" content="AniVerse - Discover your next anime adventure.">
   <title>AniVerse | Anime Universe</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="additions.css">
 </head>
 <body>
-
   <header class="navbar">
-    <a href="#" class="logo" aria-label="AniVerse home">
+    <a href="#home" class="logo" aria-label="AniVerse home">
       <span class="logo-mark">🚀</span>
       <span class="logo-text">ANI<span>VERSE</span></span>
     </a>
-
-    <nav aria-label="Main navigation">
+    <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="main-nav">☰</button>
+    <nav id="main-nav" aria-label="Main navigation">
       <a href="#home">Home</a>
       <a href="#trending">Trending</a>
       <a href="#popular">Popular</a>
       <a href="#categories">Categories</a>
     </nav>
-
     <button class="search-btn" type="button" aria-label="Search AniVerse">Search</button>
   </header>
 
+  <div class="search-modal" id="searchModal" hidden>
+    <div class="search-box">
+      <input type="search" id="searchInput" placeholder="Search anime..." aria-label="Search anime" autocomplete="off">
+      <button type="button" id="searchClose" aria-label="Close search">✕</button>
+      <div class="search-results" id="searchResults"></div>
+    </div>
+  </div>
+
   <main>
     <section class="hero" id="home">
+      <img class="hero-bg" src="https://api.otakubinge.com/storage/media/anime/one-piece/876b7f67264411b2-preview.webp" alt="One Piece anime artwork">
+      <div class="hero-shade"></div>
       <div class="hero-content">
-        <p class="eyebrow">WELCOME TO YOUR ANIME UNIVERSE</p>
-        <h1>YOUR NEXT<br><span>ADVENTURE</span><br>STARTS HERE.</h1>
-        <p class="hero-description">
-          Discover amazing anime, explore new worlds
-          and find your next favourite series.
-        </p>
-        <a href="#trending" class="main-btn">EXPLORE ANIME <span aria-hidden="true">→</span></a>
+        <p class="eyebrow">FEATURED ANIME</p>
+        <h1>ONE PIECE<br><span>THE GRAND LINE</span></h1>
+        <p class="hero-description">Join Monkey D. Luffy and the Straw Hat Pirates on an unforgettable adventure across the seas.</p>
+        <a href="https://myanimelist.net/anime/21/One_Piece" target="_blank" rel="noopener" class="main-btn">VIEW DETAILS <span aria-hidden="true">→</span></a>
       </div>
       <div class="hero-glow" aria-hidden="true"></div>
     </section>
 
     <section class="anime-section" id="trending">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">WHAT'S HOT</p>
-          <h2>Trending Anime</h2>
-        </div>
-        <a href="#trending">View all <span aria-hidden="true">→</span></a>
-      </div>
-
-      <div class="anime-grid">
-        <article class="anime-card">
-          <div class="poster poster-one"><span>01</span></div>
-          <h3>Featured Anime</h3>
-          <p>Action • Adventure</p>
-        </article>
-
-        <article class="anime-card">
-          <div class="poster poster-two"><span>02</span></div>
-          <h3>Featured Anime</h3>
-          <p>Fantasy • Drama</p>
-        </article>
-
-        <article class="anime-card">
-          <div class="poster poster-three"><span>03</span></div>
-          <h3>Featured Anime</h3>
-          <p>Action • Mystery</p>
-        </article>
-
-        <article class="anime-card">
-          <div class="poster poster-four"><span>04</span></div>
-          <h3>Featured Anime</h3>
-          <p>Adventure • Sci-Fi</p>
-        </article>
-      </div>
+      <div class="section-heading"><div><p class="eyebrow">WHAT'S HOT</p><h2>Trending Anime</h2></div></div>
+      <div class="anime-grid" id="trendingGrid"></div>
     </section>
 
     <section class="categories" id="categories">
       <p class="eyebrow">FIND YOUR NEXT STORY</p>
       <h2>Explore Categories</h2>
-
-      <div class="category-list">
-        <span>Action</span>
-        <span>Adventure</span>
-        <span>Fantasy</span>
-        <span>Romance</span>
-        <span>Comedy</span>
-        <span>Mystery</span>
+      <div class="category-list" id="categoryList" role="group" aria-label="Filter by category">
+        <button type="button" class="cat-btn active" data-genre="All">All</button>
+        <button type="button" class="cat-btn" data-genre="Action">Action</button>
+        <button type="button" class="cat-btn" data-genre="Adventure">Adventure</button>
+        <button type="button" class="cat-btn" data-genre="Fantasy">Fantasy</button>
+        <button type="button" class="cat-btn" data-genre="Romance">Romance</button>
+        <button type="button" class="cat-btn" data-genre="Comedy">Comedy</button>
+        <button type="button" class="cat-btn" data-genre="Mystery">Mystery</button>
       </div>
+      <p class="filter-note" id="filterNote" aria-live="polite"></p>
     </section>
 
     <section class="anime-section" id="popular">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">DISCOVER MORE</p>
-          <h2>Popular Picks</h2>
-        </div>
-      </div>
-      <p class="coming-soon">Your next favourite anime is waiting to be discovered.</p>
+      <div class="section-heading"><div><p class="eyebrow">DISCOVER MORE</p><h2>Popular Picks</h2></div></div>
+      <div class="anime-grid" id="popularGrid"></div>
     </section>
   </main>
 
   <footer>
-    <a href="#" class="logo footer-logo">
-      <span class="logo-mark">🚀</span>
-      <span class="logo-text">ANI<span>VERSE</span></span>
-    </a>
+    <a href="#home" class="logo footer-logo"><span class="logo-mark">🚀</span><span class="logo-text">ANI<span>VERSE</span></span></a>
     <p>Explore beyond imagination.</p>
     <p>© 2026 AniVerse. All rights reserved.</p>
   </footer>
 
+  <script src="script.js"></script>
 </body>
 </html>
