@@ -1,0 +1,252 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Your saved anime on AniVerse.">
+  <title>My Watchlist | AniVerse</title>
+
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="additions.css">
+
+  <style>
+    .watchlist-page {
+      max-width: 1100px;
+      margin: auto;
+      padding: 35px 20px 70px;
+    }
+
+    .watchlist-heading {
+      margin-bottom: 25px;
+    }
+
+    .watchlist-heading h1 {
+      font-size: clamp(28px, 5vw, 40px);
+    }
+
+    .watchlist-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+      gap: 22px;
+    }
+
+    .watchlist-card {
+      min-width: 0;
+    }
+
+    .watchlist-card img {
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      object-fit: cover;
+      border-radius: 12px;
+      display: block;
+    }
+
+    .watchlist-card h3 {
+      font-size: 16px;
+      margin: 12px 0 7px;
+    }
+
+    .watchlist-rating {
+      font-size: 14px;
+      margin-bottom: 12px;
+      opacity: .8;
+    }
+
+    .watchlist-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .watchlist-actions a,
+    .remove-watchlist {
+      display: inline-block;
+      padding: 9px 11px;
+      border: 0;
+      border-radius: 7px;
+      text-decoration: none;
+      font-size: 13px;
+      cursor: pointer;
+      background: rgba(128,128,128,.2);
+      color: inherit;
+    }
+
+    .empty-watchlist {
+      padding: 35px 10px;
+      text-align: center;
+      opacity: .8;
+    }
+
+    .watchlist-message {
+      margin: 20px 0;
+      opacity: .8;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="watchlist-page">
+
+    <a href="index.html" class="back-link">← Back to AniVerse</a>
+
+    <header class="watchlist-heading">
+      <h1>My Watchlist</h1>
+      <p>Your saved anime, all in one place.</p>
+    </header>
+
+    <p id="watchlistMessage" class="watchlist-message">
+      Loading your watchlist...
+    </p>
+
+    <section id="watchlistGrid" class="watchlist-grid"></section>
+
+  </main>
+
+  <script>
+    const API_URL = "https://graphql.anilist.co";
+    const STORAGE_KEY = "aniverseWatchlist";
+
+    const grid = document.getElementById("watchlistGrid");
+    const message = document.getElementById("watchlistMessage");
+
+    function getWatchlist() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+
+        if (!Array.isArray(saved)) return [];
+
+        return [...new Set(
+          saved.map(Number).filter(id =>
+            Number.isInteger(id) && id > 0
+          )
+        )];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveWatchlist(ids) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(ids));
+    }
+
+    function createCard(anime) {
+      const card = document.createElement("article");
+      card.className = "watchlist-card";
+
+      const link = document.createElement("a");
+      link.href = "anime.html?id=" + anime.id;
+
+      const image = document.createElement("img");
+      image.src = anime.coverImage.large;
+      image.alt = anime.title.english || anime.title.romaji;
+      image.loading = "lazy";
+
+      link.appendChild(image);
+
+      const title = document.createElement("h3");
+      title.textContent = anime.title.english || anime.title.romaji;
+
+      const rating = document.createElement("p");
+      rating.className = "watchlist-rating";
+      rating.textContent = anime.averageScore
+        ? "★ " + (anime.averageScore / 10).toFixed(1) + "/10"
+        : "Not rated";
+
+      const actions = document.createElement("div");
+      actions.className = "watchlist-actions";
+
+      const detailsLink = document.createElement("a");
+      detailsLink.href = "anime.html?id=" + anime.id;
+      detailsLink.textContent = "View details";
+
+      const removeButton = document.createElement("button");
+      removeButton.className = "remove-watchlist";
+      removeButton.textContent = "Remove";
+
+      removeButton.addEventListener("click", () => {
+        const updated = getWatchlist().filter(id => id !== anime.id);
+        saveWatchlist(updated);
+        loadWatchlist();
+      });
+
+      actions.append(detailsLink, removeButton);
+      card.append(link, title, rating, actions);
+
+      return card;
+    }
+
+    async function loadWatchlist() {
+      const ids = getWatchlist();
+
+      grid.replaceChildren();
+
+      if (ids.length === 0) {
+        message.textContent = "Your watchlist is empty. Save some anime from the catalogue!";
+        return;
+      }
+
+      message.textContent = "Loading " + ids.length + " saved anime...";
+
+      const query = `
+        query ($ids: [Int]) {
+          Page(perPage: 50) {
+            media(id_in: $ids, type: ANIME) {
+              id
+              title {
+                english
+                romaji
+              }
+              averageScore
+              coverImage {
+                large
+              }
+            }
+          }
+        }
+      `;
+
+      try {
+        const response = await fetch(API_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+          },
+          body: JSON.stringify({
+            query,
+            variables: { ids }
+          })
+        });
+
+        if (!response.ok) {
+          throw new Error("Could not load saved anime.");
+        }
+
+        const result = await response.json();
+        const animeList = result.data?.Page?.media || [];
+
+        if (animeList.length === 0) {
+          message.textContent = "No anime details were found.";
+          return;
+        }
+
+        animeList.forEach(anime => {
+          grid.appendChild(createCard(anime));
+        });
+
+        message.textContent = animeList.length + " anime saved.";
+
+      } catch (error) {
+        message.textContent =
+          "Unable to load your watchlist. Please try again.";
+        console.error(error);
+      }
+    }
+
+    loadWatchlist();
+  </script>
+</body>
+  </html>
+  
