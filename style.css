@@ -379,20 +379,9 @@ footer {
   opacity: 0.8;
 }
 
+/* Remove the purple poster overlay so images remain fully visible. */
 .poster::after {
-  content: "";
-  position: absolute;
-  inset: auto 16% -18% 16%;
-  height: 64%;
-  border-radius: 50% 50% 12px 12px;
-  background: var(--tint);
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--tint) 75%, transparent),
-    rgba(8, 7, 17, 0.96)
-  );
-  filter: blur(1px);
-  transition: height var(--ease), transform var(--ease);
+  display: none;
 }
 
 .poster-one   { --tint: #a855f7; background: linear-gradient(150deg, #632a91, #111126 68%); }
@@ -532,11 +521,6 @@ footer p:last-of-type {
     transform: translateY(-8px);
     border-color: rgba(192, 132, 252, 0.55);
     box-shadow: 0 28px 60px rgba(0, 0, 0, 0.48);
-  }
-
-  .anime-card:hover .poster::after {
-    height: 68%;
-    transform: scaleX(1.05);
   }
 
   .anime-card:hover h3 {
