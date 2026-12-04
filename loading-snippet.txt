@@ -1,0 +1,8 @@
+// loading skeleton helper
+function createLoadingSkeleton() {
+  const card = document.createElement("div");
+  card.className = "anime-card loading-card";
+  card.setAttribute("aria-hidden", "true");
+  card.innerHTML = '<div class="poster skeleton"></div><div class="skeleton-title"></div><div class="skeleton-copy"></div>'; 
+  return card;
+}
