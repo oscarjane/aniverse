@@ -57,6 +57,7 @@
     <p>© 2026 AniVerse. All rights reserved.</p>
   </footer>
 
+  <script src="watchlist.js"></script>
   <script>
     const API_URL = "https://graphql.anilist.co";
     const params = new URLSearchParams(location.search);
@@ -210,6 +211,28 @@
       return image;
     }
 
+    function buildSaveButton(title) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "details-save";
+
+      const paint = () => {
+        const saved = AniVerseWatchlist.has(animeId);
+        button.classList.toggle("saved", saved);
+        button.setAttribute("aria-pressed", String(saved));
+        button.textContent = saved ? "♥ In your watchlist" : "♡ Add to watchlist";
+      };
+
+      button.addEventListener("click", () => {
+        AniVerseWatchlist.toggle(animeId);
+        paint();
+      });
+      window.addEventListener("watchlistchange", paint);
+
+      paint();
+      return button;
+    }
+
     async function loadDetails() {
       if (!Number.isInteger(animeId) || animeId <= 0) {
         container.textContent = "Anime not found. Return to the catalogue and select an anime.";
@@ -276,7 +299,7 @@
         sourceLink.textContent = "View on AniList ↗";
 
         info.append(
-          heading, meta,
+          heading, meta, buildSaveButton(title),
           makeHeading("Genres"), genres,
           makeHeading("Synopsis"), synopsis,
           status, sourceLink
