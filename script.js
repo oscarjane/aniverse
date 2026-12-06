@@ -5,7 +5,7 @@
 // ======================================
 
 const API_URL = "https://graphql.anilist.co";
-const CACHE_HOURS = 6;
+const CACHE_HOURS = 1;
 const SEEN_KEY = "aniverseSeenEpisodes";
 const ALERT_CHECK_MINUTES = 10;
 
@@ -75,7 +75,27 @@ function buildQuery(feed) {
 // ======================================
 
 function formatScore(score) {
-  return typeof score === "number" ? `★ ${(score / 10).toFixed(1)}/10` : "★ Not rated";
+  if (typeof score !== "number") return "★ Not rated";
+
+  const rating = score / 10;
+  let label;
+
+  if (rating >= 9) {
+    label = "Exceptional";
+  } else if (rating >= 8) {
+    label = "Excellent";
+  } else if (rating >= 7) {
+    label = "Good";
+  } else {
+    label = "Mixed";
+  }
+
+  return `★ ${rating.toFixed(1)}/10 · ${label}`;
+}
+
+// Short version for the small badge on poster cards (the long one overflows)
+function formatBadge(score) {
+  return typeof score === "number" ? `★ ${(score / 10).toFixed(1)}` : "★ N/A";
 }
 
 function formatStartDate(date) {
@@ -307,7 +327,7 @@ function createAnimeCard(anime) {
 
   const rating = document.createElement("span");
   rating.className = "rating";
-  rating.textContent = anime.soon ? "Coming soon" : formatScore(anime.score);
+  rating.textContent = anime.soon ? "Coming soon" : formatBadge(anime.score);
   poster.appendChild(rating);
 
   const title = document.createElement("h3");
@@ -712,24 +732,4 @@ async function checkWatchlistAlerts() {
     else bar.hidden = true;
 
   } catch (error) {
-    console.error("AniVerse alert error:", error);
-  }
-}
-
-
-// ======================================
-// MOBILE NAVIGATION
-// ======================================
-
-const menuButton = $(".menu-btn");
-const nav = $("#main-nav");
-const navbar = $(".navbar");
-
-function closeMenu() {
-  if (!nav || !menuButton) return;
-  nav.classList.remove("open");
-  menuButton.setAttribute("aria-expanded", "false");
-}
-
-if (menuButton && nav) {
-  menuButton.ad
+    cons
