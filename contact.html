@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Contact AniVerse for questions, feedback, partnerships, or copyright concerns.">
+  <title>Contact | AniVerse</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="additions.css">
+</head>
+<body>
+  <main class="legal-page">
+    <a href="index.html" class="back-link">← Back to AniVerse</a>
+
+    <h1>Contact Us</h1>
+    <p>Questions, feedback, business enquiries, or a copyright concern? Send us a message below. It opens in your email app.</p>
+
+    <form class="contact-form" id="contactForm">
+      <div>
+        <label for="cName">Your name</label>
+        <input type="text" id="cName" maxlength="60" autocomplete="name" required>
+      </div>
+
+      <div>
+        <label for="cTopic">Topic</label>
+        <select id="cTopic">
+          <option>General question</option>
+          <option>Bug report</option>
+          <option>Suggestion</option>
+          <option>Business / partnership</option>
+          <option>Copyright concern</option>
+          <option>Privacy request</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="cMessage">Message</label>
+        <textarea id="cMessage" maxlength="2000" required></textarea>
+      </div>
+
+      <button type="submit">Send message</button>
+      <p id="contactNote" class="legal-updated" aria-live="polite"></p>
+    </form>
+
+    <p>You can also email us directly at <a id="emailLink" href="#">our email</a>.</p>
+
+  </main>
+
+  <footer>
+    <a href="index.html" class="logo footer-logo">
+      <span class="logo-mark">🚀</span>
+      <span class="logo-text">ANI<span>VERSE</span></span>
+    </a>
+    <p class="footer-links"><a href="about.html">About</a> <a href="contact.html">Contact</a> <a href="privacy.html">Privacy Policy</a></p>
+    <p>Anime data from <a href="https://anilist.co" target="_blank" rel="noopener noreferrer">AniList</a>.</p>
+    <p>© 2026 AniVerse. All rights reserved.</p>
+  </footer>
+
+  <script>
+    // >>> REPLACE with your real email address <<<
+    const CONTACT_EMAIL = "YOUR-EMAIL@example.com";
+
+    const emailLink = document.getElementById("emailLink");
+    emailLink.href = "mailto:" + CONTACT_EMAIL;
+    emailLink.textContent = CONTACT_EMAIL;
+
+    document.getElementById("contactForm").addEventListener("submit", event => {
+      event.preventDefault();
+
+      const name = document.getElementById("cName").value.trim();
+      const topic = document.getElementById("cTopic").value;
+      const message = document.getElementById("cMessage").value.trim();
+      if (!name || !message) return;
+
+      const subject = "AniVerse: " + topic;
+      const body = message + "\n\n— " + name;
+
+      window.location.href =
+        "mailto:" + CONTACT_EMAIL +
+        "?subject=" + encodeURIComponent(subject) +
+        "&body=" + encodeURIComponent(body);
+
+      document.getElementById("contactNote").textContent =
+        "Opening your email app... If nothing opens, email us directly at the address above.";
+    });
+  </script>
+</body>
+</html>
