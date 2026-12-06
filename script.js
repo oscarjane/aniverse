@@ -293,6 +293,7 @@ function createFallbackPoster(anime) {
   const colors = anime.grad || ["#312e81", "#080811"];
   fallback.style.background = `linear-gradient(160deg, ${colors[0]}, ${colors[1]})`;
   fallback.textContent = anime.title;
+  if (typeof AniVerseFonts !== "undefined") AniVerseFonts.apply(fallback, anime.title, anime.genres);
   return fallback;
 }
 
@@ -332,6 +333,7 @@ function createAnimeCard(anime) {
 
   const title = document.createElement("h3");
   title.textContent = anime.title;
+  if (typeof AniVerseFonts !== "undefined") AniVerseFonts.apply(title, anime.title, anime.genres);
 
   const genres = document.createElement("p");
   genres.textContent = anime.genres.slice(0, 3).join(" • ");
@@ -356,6 +358,22 @@ function createAnimeCard(anime) {
   wrap.className = "card-wrap";
   wrap.append(card, createSaveButton(anime));
   return wrap;
+}
+
+
+// ======================================
+// LOADING SKELETON (grey shimmering card shown while a section loads)
+// ======================================
+
+function createLoadingSkeleton() {
+  const card = document.createElement("div");
+  card.className = "anime-card loading-card";
+  card.setAttribute("aria-hidden", "true");
+  card.innerHTML =
+    '<div class="poster skeleton"></div>' +
+    '<div class="skeleton-title"></div>' +
+    '<div class="skeleton-copy"></div>';
+  return card;
 }
 
 
@@ -389,9 +407,15 @@ function renderFeed(feed) {
     return button;
   };
 
-  // First load not finished yet
+  // Tell screen readers the section is still loading
+  grid.setAttribute("aria-busy", String(!feed.loaded && !feed.error));
+
+  // First load not finished yet: show skeleton cards
   if (!feed.loaded && !feed.error) {
-    grid.appendChild(message("Loading..."));
+    const count = Math.min(feed.perPage, 8);
+    for (let i = 0; i < count; i++) {
+      grid.appendChild(createLoadingSkeleton());
+    }
     return;
   }
 
@@ -696,40 +720,4 @@ async function checkWatchlistAlerts() {
     const response = await fetch(API_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json", "Accept": "application/json" },
-      body: JSON.stringify({ query, variables: { ids } })
-    });
-
-    if (!response.ok) throw new Error("Alert check failed: " + response.status);
-
-    const result = await response.json();
-    const media = result.data?.Page?.media || [];
-
-    const seen = readSeen();
-    const updates = [];
-    let changed = false;
-
-    media.forEach(m => {
-      if (!m.nextAiringEpisode) return;
-
-      const latest = m.nextAiringEpisode.episode - 1; // newest episode already out
-      if (latest < 1) return;
-
-      if (seen[m.id] === undefined) {
-        seen[m.id] = latest; // first time: set the starting point, no alert
-        changed = true;
-      } else if (latest > seen[m.id]) {
-        updates.push({
-          id: m.id,
-          title: m.title?.english || m.title?.romaji || "Untitled",
-          episode: latest
-        });
-      }
-    });
-
-    if (changed) writeSeen(seen);
-
-    if (updates.length > 0) showAlertBar(updates);
-    else bar.hidden = true;
-
-  } catch (error) {
-    cons
+      body: JSON.stringify({ query, variables: { ids } }
