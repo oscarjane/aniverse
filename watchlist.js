@@ -64,7 +64,8 @@ const AniVerseWatchlist = {
 
 // Keep every open tab in sync
 window.addEventListener("storage", event => {
-  if (event.key === AniVerseWatchlist.key) {
+  // event.key is null when the whole storage was cleared
+  if (event.key === null || event.key === AniVerseWatchlist.key) {
     window.dispatchEvent(new CustomEvent("watchlistchange"));
   }
 });
