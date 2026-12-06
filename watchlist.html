@@ -6,6 +6,9 @@
   <meta name="description" content="Your saved anime on AniVerse.">
   <title>My Watchlist | AniVerse</title>
 
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Cinzel:wght@700&family=Dancing+Script:wght@700&family=Fredoka:wght@600&family=Orbitron:wght@700&family=Permanent+Marker&family=Rye&family=Special+Elite&family=UnifrakturCook:wght@700&display=swap">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="additions.css">
 
@@ -70,10 +73,12 @@
       <span class="logo-text">ANI<span>VERSE</span></span>
     </a>
     <p>Anime data from <a href="https://anilist.co" target="_blank" rel="noopener noreferrer">AniList</a>.</p>
+    <p class="footer-links"><a href="about.html">About</a> <a href="contact.html">Contact</a> <a href="privacy.html">Privacy Policy</a></p>
     <p>© 2026 AniVerse. All rights reserved.</p>
   </footer>
 
   <script src="watchlist.js"></script>
+  <script src="fonts.js"></script>
 
   <script>
     const API_URL = "https://graphql.anilist.co";
@@ -168,6 +173,7 @@
 
       const title = document.createElement("h3");
       title.textContent = titleText;
+      AniVerseFonts.apply(title, titleText, anime.genres);
 
       const rating = document.createElement("p");
       rating.className = "watchlist-rating";
@@ -322,6 +328,7 @@
               title { english romaji }
               averageScore
               episodes
+              genres
               coverImage { large }
             }
           }
