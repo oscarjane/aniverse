@@ -39,6 +39,7 @@
     .profile-button { display: inline-block; margin-top: 12px; padding: 11px 17px; border: 0; border-radius: 8px; background: #a855f7; color: white; font-weight: 600; cursor: pointer; }
     .profile-note { font-size: 13px; opacity: .7; line-height: 1.6; }
 
+    .profile-danger { background: #dc2626; }
     .profile-links { display: flex; flex-wrap: wrap; gap: 12px; }
     .profile-links a { color: #c084fc; text-decoration: none; }
   </style>
@@ -66,6 +67,7 @@
         <div class="stat-card"><strong id="watchingCount">0</strong><span>Currently Watching</span></div>
         <div class="stat-card"><strong id="completedCount">0</strong><span>Completed</span></div>
         <div class="stat-card"><strong id="plannedCount">0</strong><span>Plan to Watch</span></div>
+        <div class="stat-card"><strong id="otherCount">0</strong><span>On Hold / Dropped</span></div>
         <div class="stat-card"><strong id="episodesCount">0</strong><span>Episodes Watched</span></div>
       </div>
     </section>
@@ -96,6 +98,18 @@
       </div>
     </section>
 
+    <section class="profile-section">
+      <h2>Your Data</h2>
+
+      <div class="profile-panel">
+        <p class="profile-note">
+          Your watchlist, progress, and name are stored only in this browser.
+          You can delete all of it from this device at any time.
+        </p>
+        <button class="profile-button profile-danger" id="clearData" type="button">Delete my data from this device</button>
+      </div>
+    </section>
+
     <p class="profile-note">
       This is a local profile preview. Registration, secure login,
       and syncing across devices will be added when the backend is ready.
@@ -109,6 +123,7 @@
       <span class="logo-text">ANI<span>VERSE</span></span>
     </a>
     <p>Anime data from <a href="https://anilist.co" target="_blank" rel="noopener noreferrer">AniList</a>.</p>
+    <p class="footer-links"><a href="about.html">About</a> <a href="contact.html">Contact</a> <a href="privacy.html">Privacy Policy</a></p>
     <p>© 2026 AniVerse. All rights reserved.</p>
   </footer>
 
@@ -162,7 +177,7 @@
       const savedAnime = AniVerseWatchlist.get();
       const progress = readObject(PROGRESS_KEY);
 
-      let watching = 0, completed = 0, planned = 0, episodes = 0;
+      let watching = 0, completed = 0, planned = 0, other = 0, episodes = 0;
 
       savedAnime.forEach(id => {
         const item = progress[id] || { status: "Plan to Watch", episode: 0 };
@@ -170,6 +185,7 @@
         if (item.status === "Watching") watching++;
         if (item.status === "Completed") completed++;
         if (item.status === "Plan to Watch") planned++;
+        if (item.status === "On Hold" || item.status === "Dropped") other++;
 
         episodes += Math.max(0, Number(item.episode) || 0);
       });
@@ -178,6 +194,7 @@
       document.getElementById("watchingCount").textContent = watching;
       document.getElementById("completedCount").textContent = completed;
       document.getElementById("plannedCount").textContent = planned;
+      document.getElementById("otherCount").textContent = other;
       document.getElementById("episodesCount").textContent = episodes;
     }
 
@@ -188,6 +205,21 @@
 
     document.getElementById("saveProfile").addEventListener("click", saveProfile);
     usernameInput.addEventListener("keydown", e => { if (e.key === "Enter") saveProfile(); });
+
+    document.getElementById("clearData").addEventListener("click", () => {
+      if (!confirm("Delete your watchlist, progress, and name from this device? This can't be undone.")) return;
+
+      try {
+        Object.keys(localStorage)
+          .filter(key => key.toLowerCase().startsWith("aniverse"))
+          .forEach(key => localStorage.removeItem(key));
+      } catch {
+        profileMessage.textContent = "Could not clear your data.";
+        return;
+      }
+
+      location.reload();
+    });
 
     loadStatistics();
 
