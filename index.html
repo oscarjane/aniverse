@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="AniVerse - Discover your next anime adventure.">
   <title>AniVerse | Anime Universe</title>
+  <meta name="theme-color" content="#080811">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="AniVerse | Anime Universe">
+  <meta property="og:description" content="Discover your next anime adventure. Search, save to your watchlist, and track what you watch.">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="additions.css">
 </head>
@@ -21,6 +25,7 @@
     <nav id="main-nav" aria-label="Main navigation">
       <a href="#home">Home</a>
       <a href="#trending">Trending</a>
+      <a href="#airing">Airing</a>
       <a href="#popular">Popular</a>
       <a href="#categories">Categories</a>
       <a href="watchlist.html">Watchlist ♥</a>
@@ -30,10 +35,13 @@
     <button class="search-btn" type="button" aria-label="Search AniVerse">Search</button>
   </header>
 
+  <!-- NEW EPISODE ALERTS (filled by script.js) -->
+  <div class="alert-bar" id="alertBar" role="status" hidden></div>
+
   <!-- SEARCH MODAL -->
   <div class="search-modal" id="searchModal" hidden>
     <div class="search-box">
-      <input type="search" id="searchInput" placeholder="Search anime..." aria-label="Search anime" autocomplete="off">
+      <input type="search" id="searchInput" placeholder="Search any anime..." aria-label="Search anime" autocomplete="off">
       <button type="button" id="searchClose" aria-label="Close search">✕</button>
       <div class="search-results" id="searchResults"></div>
     </div>
@@ -45,7 +53,7 @@
     <section class="hero" id="home" style="position:relative; overflow:hidden;">
       <img class="hero-bg"
         src="https://api.otakubinge.com/storage/media/anime/one-piece/876b7f67264411b2-preview.webp"
-        alt="One Piece anime artwork">
+        alt="One Piece anime artwork" onerror="this.remove()">
       <div class="hero-shade"></div>
 
       <div class="hero-content" style="position:relative; z-index:2;">
@@ -54,12 +62,35 @@
         <p class="hero-description">
           Join Monkey D. Luffy and the Straw Hat Pirates on an unforgettable adventure across the seas.
         </p>
-        <a href="https://myanimelist.net/anime/21/One_Piece" target="_blank" rel="noopener" class="main-btn">
+        <a href="anime.html?id=21" class="main-btn">
           VIEW DETAILS <span aria-hidden="true">→</span>
         </a>
       </div>
 
       <div class="hero-glow" aria-hidden="true"></div>
+    </section>
+
+    <!-- CATEGORIES (filters every section below) -->
+    <section class="categories" id="categories">
+      <p class="eyebrow">FIND YOUR NEXT STORY</p>
+      <h2>Explore Categories</h2>
+      <div class="category-list" id="categoryList" role="group" aria-label="Filter by category">
+        <button type="button" class="cat-btn active" data-genre="All">All</button>
+        <button type="button" class="cat-btn" data-genre="Action">Action</button>
+        <button type="button" class="cat-btn" data-genre="Adventure">Adventure</button>
+        <button type="button" class="cat-btn" data-genre="Comedy">Comedy</button>
+        <button type="button" class="cat-btn" data-genre="Drama">Drama</button>
+        <button type="button" class="cat-btn" data-genre="Fantasy">Fantasy</button>
+        <button type="button" class="cat-btn" data-genre="Horror">Horror</button>
+        <button type="button" class="cat-btn" data-genre="Mystery">Mystery</button>
+        <button type="button" class="cat-btn" data-genre="Psychological">Psychological</button>
+        <button type="button" class="cat-btn" data-genre="Romance">Romance</button>
+        <button type="button" class="cat-btn" data-genre="Sci-Fi">Sci-Fi</button>
+        <button type="button" class="cat-btn" data-genre="Slice of Life">Slice of Life</button>
+        <button type="button" class="cat-btn" data-genre="Sports">Sports</button>
+        <button type="button" class="cat-btn" data-genre="Supernatural">Supernatural</button>
+      </div>
+      <p class="filter-note" id="filterNote" aria-live="polite"></p>
     </section>
 
     <!-- TRENDING -->
@@ -71,33 +102,55 @@
         </div>
       </div>
       <div class="anime-grid" id="trendingGrid"></div>
+      <div class="more-wrap" id="trendingMore"></div>
     </section>
 
-    <!-- CATEGORIES -->
-    <section class="categories" id="categories">
-      <p class="eyebrow">FIND YOUR NEXT STORY</p>
-      <h2>Explore Categories</h2>
-      <div class="category-list" id="categoryList" role="group" aria-label="Filter by category">
-        <button type="button" class="cat-btn active" data-genre="All">All</button>
-        <button type="button" class="cat-btn" data-genre="Action">Action</button>
-        <button type="button" class="cat-btn" data-genre="Adventure">Adventure</button>
-        <button type="button" class="cat-btn" data-genre="Fantasy">Fantasy</button>
-        <button type="button" class="cat-btn" data-genre="Romance">Romance</button>
-        <button type="button" class="cat-btn" data-genre="Comedy">Comedy</button>
-        <button type="button" class="cat-btn" data-genre="Mystery">Mystery</button>
+    <!-- AIRING NOW -->
+    <section class="anime-section" id="airing">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">NEW EPISODES</p>
+          <h2>Airing Now</h2>
+        </div>
       </div>
-      <p class="filter-note" id="filterNote" aria-live="polite"></p>
+      <div class="anime-grid" id="airingGrid"></div>
+      <div class="more-wrap" id="airingMore"></div>
+    </section>
+
+    <!-- COMING SOON -->
+    <section class="anime-section" id="upcoming">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">DON'T MISS OUT</p>
+          <h2>Coming Soon</h2>
+        </div>
+      </div>
+      <div class="anime-grid" id="upcomingGrid"></div>
+      <div class="more-wrap" id="upcomingMore"></div>
     </section>
 
     <!-- POPULAR -->
     <section class="anime-section" id="popular">
       <div class="section-heading">
         <div>
-          <p class="eyebrow">DISCOVER MORE</p>
-          <h2>Popular Picks</h2>
+          <p class="eyebrow">LOVED BY MILLIONS</p>
+          <h2>Most Popular</h2>
         </div>
       </div>
       <div class="anime-grid" id="popularGrid"></div>
+      <div class="more-wrap" id="popularMore"></div>
+    </section>
+
+    <!-- TOP RATED -->
+    <section class="anime-section" id="toprated">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">FAN FAVORITES</p>
+          <h2>Top Rated</h2>
+        </div>
+      </div>
+      <div class="anime-grid" id="topratedGrid"></div>
+      <div class="more-wrap" id="topratedMore"></div>
     </section>
 
   </main>
@@ -108,6 +161,7 @@
       <span class="logo-text">ANI<span>VERSE</span></span>
     </a>
     <p>Explore beyond imagination.</p>
+    <p class="footer-links"><a href="about.html">About</a> <a href="contact.html">Contact</a> <a href="privacy.html">Privacy Policy</a></p>
     <p>Anime data from <a href="https://anilist.co" target="_blank" rel="noopener noreferrer">AniList</a>.</p>
     <p>© 2026 AniVerse. All rights reserved.</p>
   </footer>
