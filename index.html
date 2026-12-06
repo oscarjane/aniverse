@@ -6,13 +6,18 @@
   <meta name="description" content="AniVerse - Discover your next anime adventure.">
   <title>AniVerse | Anime Universe</title>
   <meta name="theme-color" content="#080811">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%9A%80%3C/text%3E%3C/svg%3E">
   <meta property="og:type" content="website">
   <meta property="og:title" content="AniVerse | Anime Universe">
   <meta property="og:description" content="Discover your next anime adventure. Search, save to your watchlist, and track what you watch.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Cinzel:wght@700&family=Dancing+Script:wght@700&family=Fredoka:wght@600&family=Orbitron:wght@700&family=Permanent+Marker&family=Rye&family=Special+Elite&family=UnifrakturCook:wght@700&display=swap">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="additions.css">
 </head>
 <body>
+  <a class="skip-link" href="#trending">Skip to anime</a>
 
   <header class="navbar">
     <a href="#home" class="logo" aria-label="AniVerse home">
@@ -39,7 +44,7 @@
   <div class="alert-bar" id="alertBar" role="status" hidden></div>
 
   <!-- SEARCH MODAL -->
-  <div class="search-modal" id="searchModal" hidden>
+  <div class="search-modal" id="searchModal" role="dialog" aria-modal="true" aria-label="Search anime" hidden>
     <div class="search-box">
       <input type="search" id="searchInput" placeholder="Search any anime..." aria-label="Search anime" autocomplete="off">
       <button type="button" id="searchClose" aria-label="Close search">✕</button>
@@ -49,11 +54,13 @@
 
   <main>
 
+    <noscript>
+      <p class="empty" style="padding:20px;text-align:center">AniVerse needs JavaScript to load the anime catalogue. Please turn on JavaScript and refresh.</p>
+    </noscript>
+
     <!-- HERO -->
     <section class="hero" id="home" style="position:relative; overflow:hidden;">
-      <img class="hero-bg"
-        src="https://api.otakubinge.com/storage/media/anime/one-piece/876b7f67264411b2-preview.webp"
-        alt="One Piece anime artwork" onerror="this.remove()">
+      <img class="hero-bg" data-anime-id="21" alt="" aria-hidden="true" hidden>
       <div class="hero-shade"></div>
 
       <div class="hero-content" style="position:relative; z-index:2;">
@@ -167,6 +174,8 @@
   </footer>
 
   <script src="watchlist.js"></script>
+  <script src="fonts.js"></script>
   <script src="script.js"></script>
 </body>
-</html>
+  </html>
+  
