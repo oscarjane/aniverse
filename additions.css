@@ -63,3 +63,32 @@
 
 .watchlist-page{max-width:1100px;margin:0 auto;padding:35px 20px 70px}
 .watchlist-hint{opacity:.65;font-size:14px;margin:6px 0 24px}
+
+/* ===== Legal / info pages ===== */
+.legal-page{max-width:800px;margin:0 auto;padding:40px 20px 70px;line-height:1.8}
+.legal-page h1{font-size:clamp(28px,5vw,40px);margin:10px 0 6px}
+.legal-page h2{margin-top:34px;font-size:1.25rem}
+.legal-page a{color:#c084fc}
+.legal-page .back-link{display:inline-block;color:inherit;text-decoration:none}
+.legal-updated{opacity:.65;font-size:14px;margin-bottom:24px}
+.contact-form{display:grid;gap:14px;margin-top:20px}
+.contact-form label{font-size:14px}
+.contact-form input,.contact-form textarea,.contact-form select{width:100%;padding:12px;border-radius:8px;border:1px solid rgba(160,160,160,.35);background:var(--surface,#171421);color:inherit;font:inherit;box-sizing:border-box}
+.contact-form textarea{min-height:150px;resize:vertical}
+.contact-form button{justify-self:start;padding:12px 20px;border:0;border-radius:8px;background:#a855f7;color:#fff;font-weight:600;cursor:pointer}
+.footer-links{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center}
+.footer-links a{color:inherit;opacity:.8}
+
+/* ===== New episode alert bar ===== */
+.alert-bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:12px 20px;background:linear-gradient(90deg,rgba(168,85,247,.28),rgba(236,72,153,.22));border-bottom:1px solid rgba(168,85,247,.45);font-size:14px}
+.alert-bar[hidden]{display:none}
+.alert-bar a{color:#fff;font-weight:700}
+.alert-bar button{font:inherit;color:#fff;background:rgba(255,255,255,.15);border:0;border-radius:6px;padding:6px 12px;cursor:pointer}
+.alert-bar button:hover,.alert-bar button:focus-visible{background:rgba(255,255,255,.3);outline:none}
+
+/* ===== Load more ===== */
+.more-wrap{display:flex;justify-content:center;margin-top:24px}
+.more-wrap:empty{display:none}
+.load-more{font:inherit;color:#fff;background:transparent;border:1px solid rgba(168,85,247,.6);padding:11px 26px;border-radius:999px;cursor:pointer;transition:background .2s}
+.load-more:hover:not(:disabled),.load-more:focus-visible{background:rgba(168,85,247,.3);outline:none}
+.load-more:disabled{opacity:.6;cursor:default}
