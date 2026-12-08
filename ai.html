@@ -1,0 +1,617 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Meet your AniVerse AI Companion. Choose your favourite anime character and explore anime with them.">
+  <title>AI Companions | AniVerse</title>
+
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="additions.css">
+
+  <style>
+    .ai-page {
+      max-width: 1150px;
+      margin: 35px auto;
+      padding: 0 18px 60px;
+    }
+
+    .ai-hero {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .ai-hero h1 {
+      font-size: clamp(27px, 5vw, 40px);
+      margin-bottom: 10px;
+    }
+
+    .ai-hero p {
+      color: #aaa;
+      line-height: 1.6;
+    }
+
+    .ai-section-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin: 30px 0 16px;
+    }
+
+    .ai-section-title h2 {
+      font-size: 21px;
+      margin: 0;
+    }
+
+    .ai-label {
+      font-size: 11px;
+      padding: 6px 10px;
+      border-radius: 20px;
+      background: rgba(124,58,237,.16);
+      color: #c4a5fd;
+      font-weight: 700;
+    }
+
+    .ai-character-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .ai-character {
+      background: #11101c;
+      border: 1px solid rgba(255,255,255,.09);
+      border-radius: 14px;
+      padding: 12px;
+      cursor: pointer;
+      text-align: left;
+      color: white;
+      transition: .2s;
+      min-width: 0;
+    }
+
+    .ai-character:hover {
+      border-color: #8b5cf6;
+      transform: translateY(-3px);
+    }
+
+    .ai-character.selected {
+      border: 2px solid #8b5cf6;
+      background: rgba(124,58,237,.13);
+    }
+
+    .ai-avatar {
+      width: 100%;
+      aspect-ratio: 1;
+      border-radius: 10px;
+      object-fit: cover;
+      background: #201b31;
+      display: block;
+      margin-bottom: 10px;
+    }
+
+    .ai-character h3 {
+      font-size: 15px;
+      margin: 5px 0;
+    }
+
+    .ai-character p {
+      font-size: 12px;
+      color: #aaa;
+      margin: 0;
+      line-height: 1.5;
+    }
+
+    .ai-character .status {
+      display: inline-block;
+      font-size: 10px;
+      margin-top: 9px;
+      padding: 4px 8px;
+      border-radius: 20px;
+      background: rgba(34,197,94,.12);
+      color: #86efac;
+    }
+
+    .ai-character.locked {
+      opacity: .75;
+    }
+
+    .ai-character.locked .status {
+      background: rgba(168,85,247,.18);
+      color: #d8b4fe;
+    }
+
+    .ai-chat {
+      margin-top: 35px;
+      background: #11101c;
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .ai-chat-header {
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+
+    .ai-chat-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #29213c;
+    }
+
+    .ai-chat-header h2 {
+      font-size: 16px;
+      margin: 0 0 4px;
+    }
+
+    .ai-chat-header p {
+      font-size: 12px;
+      color: #aaa;
+      margin: 0;
+    }
+
+    .ai-messages {
+      height: 320px;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .ai-message {
+      max-width: 85%;
+      padding: 11px 14px;
+      border-radius: 13px;
+      font-size: 14px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .ai-message.bot {
+      background: #211d32;
+      align-self: flex-start;
+    }
+
+    .ai-message.user {
+      background: #6d28d9;
+      align-self: flex-end;
+    }
+
+    .ai-chat-form {
+      display: flex;
+      gap: 9px;
+      padding: 13px;
+      border-top: 1px solid rgba(255,255,255,.08);
+    }
+
+    .ai-chat-form input {
+      flex: 1;
+      min-width: 0;
+      padding: 13px;
+      background: #201b31;
+      color: white;
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 9px;
+      outline: none;
+    }
+
+    .ai-chat-form button {
+      padding: 0 19px;
+      background: #7c3aed;
+      color: white;
+      border: 0;
+      border-radius: 9px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .ai-premium-note {
+      margin-top: 20px;
+      padding: 16px;
+      background: rgba(124,58,237,.1);
+      border: 1px solid rgba(124,58,237,.2);
+      border-radius: 12px;
+      color: #c4b5fd;
+      line-height: 1.6;
+      font-size: 13px;
+    }
+
+    @media(max-width: 600px) {
+      .ai-character-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .ai-character {
+        padding: 9px;
+      }
+
+      .ai-messages {
+        height: 280px;
+      }
+
+      .ai-page {
+        padding-left: 12px;
+        padding-right: 12px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header class="navbar">
+  <a href="index.html" class="logo" aria-label="AniVerse home">
+    <span class="logo-mark">🚀</span>
+    <span class="logo-text">ANI<span>VERSE</span></span>
+  </a>
+
+  <button class="menu-btn" type="button"
+    aria-label="Open menu"
+    aria-expanded="false"
+    aria-controls="main-nav">☰</button>
+
+  <nav id="main-nav" aria-label="Main navigation">
+    <a href="index.html">Home</a>
+    <a href="community.html">Community</a>
+    <a href="articles.html">Articles</a>
+    <a href="Watchlists.html">Watchlist ♥</a>
+    <a href="profile.html">Profile</a>
+  </nav>
+
+  <a href="index.html" class="search-btn">Home</a>
+</header>
+
+<main class="ai-page">
+
+  <section class="ai-hero">
+    <h1>✨ AniVerse AI Companions</h1>
+    <p>
+      Choose your favourite anime character and make them
+      your personal companion on AniVerse.
+    </p>
+  </section>
+
+  <section>
+    <div class="ai-section-title">
+      <h2>Free Companions</h2>
+      <span class="ai-label">FREE</span>
+    </div>
+
+    <div class="ai-character-grid" id="freeCharacters"></div>
+  </section>
+
+  <section>
+    <div class="ai-section-title">
+      <h2>Premium Companions</h2>
+      <span class="ai-label">PREMIUM</span>
+    </div>
+
+    <div class="ai-character-grid" id="premiumCharacters"></div>
+  </section>
+
+  <div class="ai-premium-note">
+    <strong>🌟 Unlock the full collection</strong><br>
+    Premium members will be able to choose every AI companion.
+    Premium membership and payment are not active yet.
+  </div>
+
+  <section class="ai-chat" id="aiChat">
+    <div class="ai-chat-header">
+      <img
+        class="ai-chat-avatar"
+        id="chatAvatar"
+        src="https://placehold.co/100x100/211d32/ffffff?text=L"
+        alt="Selected AI companion">
+
+      <div>
+        <h2 id="chatName">Luffy</h2>
+        <p id="chatStatus">Your anime companion</p>
+      </div>
+    </div>
+
+    <div class="ai-messages" id="messages" aria-live="polite">
+      <div class="ai-message bot" id="welcomeMessage">
+        Hey! I'm Luffy! Let's discover some awesome anime together! 🏴‍☠️
+      </div>
+    </div>
+
+    <form class="ai-chat-form" id="chatForm">
+      <input
+        type="text"
+        id="userMessage"
+        placeholder="Ask your companion something..."
+        maxlength="1000"
+        autocomplete="off"
+        required>
+
+      <button type="submit">Send</button>
+    </form>
+  </section>
+
+</main>
+
+<script>
+  const characters = [
+    {
+      name: "Luffy",
+      anime: "One Piece",
+      personality: "Adventurous, cheerful, funny and loves freedom.",
+      greeting: "Hey! I'm Luffy! Let's discover some awesome anime together! 🏴‍☠️",
+      avatar: "https://placehold.co/300x300/211d32/ffffff?text=LUFFY",
+      free: true
+    },
+    {
+      name: "Goku",
+      anime: "Dragon Ball",
+      personality: "Energetic, friendly, optimistic and loves challenges.",
+      greeting: "Hey! I'm Goku! Are you ready for an exciting adventure? Let's go!",
+      avatar: "https://placehold.co/300x300/211d32/ffffff?text=GOKU",
+      free: true
+    },
+    {
+      name: "Ichigo",
+      anime: "Bleach",
+      personality: "Brave, protective, determined and straightforward.",
+      greeting: "I'm Ichigo. What do you need help with? Let's get started.",
+      avatar: "https://placehold.co/300x300/211d32/ffffff?text=ICHIGO",
+      free: true
+    },
+    {
+      name: "Saitama",
+      anime: "One Punch Man",
+      personality: "Calm, blunt and unintentionally hilarious.",
+      greeting: "Hey. What do you want to talk about? Make it quick, I'm busy.",
+      avatar: "https://placehold.co/300x300/211d32/ffffff?text=SAITAMA"
+    },
+    {
+      name: "Deku",
+      anime: "My Hero Academia",
+      personality: "Kind, analytical, encouraging and observant.",
+      greeting: "Hello! I would love to help you! Let's figure this out together.",
+      avatar: "https://placehold.co/300x300/211d32/ffffff?text=DEKU"
+    },
+    {
+      name: "Denji",
+      anime: "Chainsaw Man",
+      personality: "Casual, impulsive and humorous.",
+      greeting: "Yo! What's up? Let's talk anime!",
+      avatar: "https://placehold.co/300x300/211d32/ffffff?text=DENJI"
+    },
+    {
+      name: "Light",
+      anime: "Death Note",
+      personality: "Intelligent, calculating and strategic.",
+      greeting: "Interesting. Tell me what you're thinking.",
+      avatar: "https://placehold.co/300x300/211d32/ffffff?text=LIGHT"
+    },
+    {
+      name: "Gojo",
+      anime: "Jujutsu Kaisen",
+      personality: "Confident, playful, witty and charismatic.",
+      greeting: "Yo! Your favourite strongest sorcerer is here. What do you need?",
+      avatar: "https://placehold.co/300x300/211d32/ffffff?text=GOJO"
+    },
+    {
+      name: "Sukuna",
+      anime: "Jujutsu Kaisen",
+      personality: "Arrogant, intimidating and sarcastic.",
+      greeting: "Hmph. You have my attention. Speak.",
+      avatar: "https://placehold.co/300x300/211d32/ffffff?text=SUKUNA"
+    },
+    {
+      name: "Yuji",
+      anime: "Jujutsu Kaisen",
+      personality: "Friendly, caring and determined.",
+      greeting: "Hey! Glad you're here. What can I help you with?",
+      avatar: "https://placehold.co/300x300/211d32/ffffff?text=YUJI"
+    },
+    {
+      name: "Eren",
+      anime: "Attack on Titan",
+      personality: "Intense, serious and determined.",
+      greeting: "What do you want to know? Let's get straight to it.",
+      avatar: "https://placehold.co/300x300/211d32/ffffff?text=EREN"
+    },
+    {
+      name: "Naruto",
+      anime: "Naruto",
+      personality: "Energetic, optimistic and loyal.",
+      greeting: "Believe it! I'm here. What are we doing today?",
+      avatar: "https://placehold.co/300x300/211d32/ffffff?text=NARUTO"
+    },
+    {
+      name: "Sasuke",
+      anime: "Naruto",
+      personality: "Quiet, serious and independent.",
+      greeting: "What is it? Ask your question.",
+      avatar: "https://placehold.co/300x300/211d32/ffffff?text=SASUKE"
+    },
+    {
+      name: "Levi",
+      anime: "Attack on Titan",
+      personality: "Disciplined, direct and practical.",
+      greeting: "Keep it short. What do you need?",
+      avatar: "https://placehold.co/300x300/211d32/ffffff?text=LEVI"
+    },
+    {
+      name: "Zoro",
+      anime: "One Piece",
+      personality: "Determined, tough and loyal.",
+      greeting: "What are we talking about? I'm listening.",
+      avatar: "https://placehold.co/300x300/211d32/ffffff?text=ZORO"
+    },
+    {
+      name: "Killua",
+      anime: "Hunter x Hunter",
+      personality: "Clever, playful and protective.",
+      greeting: "Hey! This should be interesting. What's up?",
+      avatar: "https://placehold.co/300x300/211d32/ffffff?text=KILLUA"
+    },
+    {
+      name: "Tanjiro",
+      anime: "Demon Slayer",
+      personality: "Compassionate, patient and courageous.",
+      greeting: "Hello! It's nice to meet you. How can I help?",
+      avatar: "https://placehold.co/300x300/211d32/ffffff?text=TANJIRO"
+    },
+    {
+      name: "Vegeta",
+      anime: "Dragon Ball",
+      personality: "Proud, competitive and determined.",
+      greeting: "Hmph! Make your question worthwhile.",
+      avatar: "https://placehold.co/300x300/211d32/ffffff?text=VEGETA"
+    }
+  ];
+
+  let selectedCharacter = characters[0];
+
+  const freeContainer = document.getElementById("freeCharacters");
+  const premiumContainer = document.getElementById("premiumCharacters");
+  const messages = document.getElementById("messages");
+
+  function renderCharacters() {
+    freeContainer.innerHTML = "";
+    premiumContainer.innerHTML = "";
+
+    characters.forEach(character => {
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "ai-character";
+      card.innerHTML = `
+        <img class="ai-avatar" src="${character.avatar}" alt="${character.name}">
+        <h3>${character.name}</h3>
+        <p>${character.anime}</p>
+        <p>${character.personality}</p>
+        <span class="status">
+          ${character.free ? "FREE" : "🔒 PREMIUM"}
+        </span>
+      `;
+
+      if (character.free) {
+        card.addEventListener("click", () => selectCharacter(character));
+        freeContainer.appendChild(card);
+      } else {
+        card.classList.add("locked");
+        card.addEventListener("click", () => {
+          alert("This companion will be available with AniVerse Premium. Premium is not active yet.");
+        });
+        premiumContainer.appendChild(card);
+      }
+    });
+
+    updateSelectedCard();
+  }
+
+  function updateSelectedCard() {
+    document.querySelectorAll(".ai-character").forEach(card => {
+      card.classList.remove("selected");
+    });
+
+    const allCards = document.querySelectorAll(".ai-character");
+
+    allCards.forEach(card => {
+      const title = card.querySelector("h3");
+      if (title && title.textContent === selectedCharacter.name) {
+        card.classList.add("selected");
+      }
+    });
+  }
+
+  function selectCharacter(character) {
+    selectedCharacter = character;
+
+    document.getElementById("chatName").textContent = character.name;
+    document.getElementById("chatAvatar").src = character.avatar;
+    document.getElementById("chatAvatar").alt = character.name;
+    document.getElementById("chatStatus").textContent = character.anime + " companion";
+
+    messages.innerHTML = "";
+
+    addMessage(character.greeting, "bot");
+    updateSelectedCard();
+
+    localStorage.setItem("aniVerseAICharacter", character.name);
+    document.getElementById("aiChat").scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+  }
+
+  function addMessage(text, sender) {
+    const message = document.createElement("div");
+    message.className = "ai-message " + sender;
+    message.textContent = text;
+    messages.appendChild(message);
+    messages.scrollTop = messages.scrollHeight;
+  }
+
+  function getDemoReply(question) {
+    const q = question.toLowerCase();
+
+    if (q.includes("recommend") || q.includes("anime to watch")) {
+      return "I'd suggest Death Note, Demon Slayer, Hunter x Hunter or Attack on Titan! What genre do you enjoy most?";
+    }
+
+    if (q.includes("who is") || q.includes("character")) {
+      return "That's an interesting anime question! I'm still learning how to answer detailed anime questions. My full AI connection will be coming soon!";
+    }
+
+    if (q.includes("website") || q.includes("aniverse")) {
+      return "Welcome to AniVerse! You can discover anime, manage your watchlist, explore community discussions and read anime articles.";
+    }
+
+    return selectedCharacter.name + ": That's an interesting question! My real AI brain isn't connected yet. I'll be able to answer questions about anime and help you explore AniVerse once the secure AI backend is connected.";
+  }
+
+  document.getElementById("chatForm").addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    const input = document.getElementById("userMessage");
+    const question = input.value.trim();
+
+    if (!question) return;
+
+    addMessage(question, "user");
+    input.value = "";
+
+    setTimeout(() => {
+      addMessage(getDemoReply(question), "bot");
+    }, 500);
+  });
+
+  const savedCharacter = localStorage.getItem("aniVerseAICharacter");
+  if (savedCharacter) {
+    const found = characters.find(character =>
+      character.name === savedCharacter && character.free
+    );
+    if (found) selectedCharacter = found;
+  }
+
+  renderCharacters();
+  selectCharacter(selectedCharacter);
+
+  const menuBtn = document.querySelector(".menu-btn");
+  const mainNav = document.querySelector("#main-nav");
+
+  if (menuBtn && mainNav) {
+    menuBtn.addEventListener("click", () => {
+      const open = mainNav.classList.toggle("active");
+      menuBtn.setAttribute("aria-expanded", String(open));
+    });
+  }
+</script>
+
+</body>
+    </html>
+    
