@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- SEO -->
+  <title>AniVerse – Discover Anime, Ratings & Recommendations</title>
+  <meta name="description" content="Discover trending, popular and upcoming anime on AniVerse. Explore anime details, ratings, genres, trailers and manage your personal watchlist.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://oscarjane.github.io/aniverse/">
+
+  <!-- Browser appearance -->
+  <meta name="theme-color" content="#080811">
+
+  <!-- Favicon -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%9A%80%3C/text%3E%3C/svg%3E">
+
+  <!-- Social sharing -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AniVerse">
+  <meta property="og:url" content="https://oscarjane.github.io/aniverse/">
+  <meta property="og:title" content="AniVerse – Discover Your Next Anime">
+  <meta property="og:description" content="Explore trending anime, discover new favourites, check ratings and manage your anime watchlist.">
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="AniVerse – Discover Your Next Anime">
+  <meta name="twitter:description" content="Explore anime, discover new favourites and manage your watchlist with AniVerse.">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Cinzel:wght@700&family=Dancing+Script:wght@700&family=Fredoka:wght@600&family=Orbitron:wght@700&family=Permanent+Marker&family=Rye&family=Special+Elite&family=UnifrakturCook:wght@700&display=swap">
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="additions.css">
+</head>
+<body>
+  <a class="skip-link" href="#trending">Skip to anime</a>
+
+  <header class="navbar">
+    <a href="#home" class="logo" aria-label="AniVerse home">
+      <span class="logo-mark">🚀</span>
+      <span class="logo-text">ANI<span>VERSE</span></span>
+    </a>
+
+    <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="main-nav">☰</button>
+
+    <nav id="main-nav" aria-label="Main navigation">
+      <a href="#home" aria-current="page">Home</a>
+      <a href="#trending">Trending</a>
+      <a href="rankings.html">Rankings</a>
+      <a href="community.html">Community</a>
+      <a href="deathbattle.html">Death Battle</a>
+      <a href="editors.html">Editors</a>
+      <a href="premium.html">Premium</a>
+      <a href="watchlist.html">Watchlist ♥</a>
+      <a href="profile.html">Profile</a>
+    </nav>
+
+    <button class="search-btn" type="button" aria-label="Search AniVerse">Search</button>
+  </header>
+
+  <!-- NEW EPISODE ALERTS (filled by script.js) -->
+  <div class="alert-bar" id="alertBar" role="status" hidden></div>
+
+  <!-- SEARCH MODAL -->
+  <div class="search-modal" id="searchModal" role="dialog" aria-modal="true" aria-label="Search anime" hidden>
+    <div class="search-box">
+      <input type="search" id="searchInput" placeholder="Search any anime..." aria-label="Search anime" autocomplete="off">
+      <button type="button" id="searchClose" aria-label="Close search">✕</button>
+      <div class="search-results" id="searchResults"></div>
+    </div>
+  </div>
+
+  <main>
+
+    <noscript>
+      <p class="empty" style="padding:20px;text-align:center">AniVerse needs JavaScript to load the anime catalogue. Please turn on JavaScript and refresh.</p>
+    </noscript>
+
+    <!-- HERO -->
+    <section class="hero" id="home" style="position:relative; overflow:hidden;">
+      <img class="hero-bg" data-anime-id="21" alt="" aria-hidden="true" hidden>
+      <div class="hero-shade"></div>
+
+      <div class="hero-content" style="position:relative; z-index:2;">
+        <p class="eyebrow">FEATURED ANIME</p>
+        <h1>ONE PIECE<br><span>THE GRAND LINE</span></h1>
+        <p class="hero-description">
+          Join Monkey D. Luffy and the Straw Hat Pirates on an unforgettable adventure across the seas.
+        </p>
+        <a href="anime.html?id=21" class="main-btn">
+          VIEW DETAILS <span aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      <div class="hero-glow" aria-hidden="true"></div>
+    </section>
+
+    <!-- CATEGORIES (filters every section below) -->
+    <section class="categories" id="categories">
+      <p class="eyebrow">FIND YOUR NEXT STORY</p>
+      <h2>Explore Categories</h2>
+      <div class="category-list" id="categoryList" role="group" aria-label="Filter by category">
+        <button type="button" class="cat-btn active" data-genre="All">All</button>
+        <button type="button" class="cat-btn" data-genre="Action">Action</button>
+        <button type="button" class="cat-btn" data-genre="Adventure">Adventure</button>
+        <button type="button" class="cat-btn" data-genre="Comedy">Comedy</button>
+        <button type="button" class="cat-btn" data-genre="Drama">Drama</button>
+        <button type="button" class="cat-btn" data-genre="Fantasy">Fantasy</button>
+        <button type="button" class="cat-btn" data-genre="Horror">Horror</button>
+        <button type="button" class="cat-btn" data-genre="Mystery">Mystery</button>
+        <button type="button" class="cat-btn" data-genre="Psychological">Psychological</button>
+        <button type="button" class="cat-btn" data-genre="Romance">Romance</button>
+        <button type="button" class="cat-btn" data-genre="Sci-Fi">Sci-Fi</button>
+        <button type="button" class="cat-btn" data-genre="Slice of Life">Slice of Life</button>
+        <button type="button" class="cat-btn" data-genre="Sports">Sports</button>
+        <button type="button" class="cat-btn" data-genre="Supernatural">Supernatural</button>
+      </div>
+      <p class="filter-note" id="filterNote" aria-live="polite"></p>
+    </section>
+
+    <!-- TRENDING -->
+    <section class="anime-section" id="trending">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">WHAT'S HOT</p>
+          <h2>Trending Anime</h2>
+        </div>
+      </div>
+      <div class="anime-grid" id="trendingGrid"></div>
+      <div class="more-wrap" id="trendingMore"></div>
+    </section>
+
+    <!-- AIRING NOW -->
+    <section class="anime-section" id="airing">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">NEW EPISODES</p>
+          <h2>Airing Now</h2>
+        </div>
+      </div>
+      <div class="anime-grid" id="airingGrid"></div>
+      <div class="more-wrap" id="airingMore"></div>
+    </section>
+
+    <!-- COMING SOON -->
+    <section class="anime-section" id="upcoming">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">DON'T MISS OUT</p>
+          <h2>Coming Soon</h2>
+        </div>
+      </div>
+      <div class="anime-grid" id="upcomingGrid"></div>
+      <div class="more-wrap" id="upcomingMore"></div>
+    </section>
+
+    <!-- POPULAR -->
+    <section class="anime-section" id="popular">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">LOVED BY MILLIONS</p>
+          <h2>Most Popular</h2>
+        </div>
+      </div>
+      <div class="anime-grid" id="popularGrid"></div>
+      <div class="more-wrap" id="popularMore"></div>
+    </section>
+
+    <!-- TOP RATED -->
+    <section class="anime-section" id="toprated">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">FAN FAVORITES</p>
+          <h2>Top Rated</h2>
+        </div>
+      </div>
+      <div class="anime-grid" id="topratedGrid"></div>
+      <div class="more-wrap" id="topratedMore"></div>
+    </section>
+
+  </main>
+
+  <footer>
+    <a href="#home" class="logo footer-logo">
+      <span class="logo-mark">🚀</span>
+      <span class="logo-text">ANI<span>VERSE</span></span>
+    </a>
+    <p>Explore beyond imagination.</p>
+    <p class="footer-links"><a href="about.html">About</a> <a href="contact.html">Contact</a> <a href="privacy.html">Privacy Policy</a></p>
+    <p>Anime data from <a href="https://anilist.co" target="_blank" rel="noopener noreferrer">AniList</a>.</p>
+    <p>© 2026 AniVerse. All rights reserved.</p>
+  </footer>
+
+  <script src="watchlist.js"></script>
+  <script src="fonts.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
