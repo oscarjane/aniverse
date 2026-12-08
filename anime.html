@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Opening anime details | AniVerse</title>
+  <script>
+    const destination = new URL("%20anime.html", window.location.href);
+    destination.search = window.location.search;
+    destination.hash = window.location.hash;
+    window.location.replace(destination.href);
+  </script>
+</head>
+<body>
+  <p>Opening anime details…</p>
+  <noscript>
+    <p>Please enable JavaScript to view anime details.</p>
+  </noscript>
+</body>
+</html>
