@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>AniVerse Owner Login</title>
+
+  <!-- Tip: replace "@2" with an exact version number from npmjs.com/package/@supabase/supabase-js
+       so a surprise update can never change how your login works. -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #101018;
+      color: white;
+      font-family: Arial, sans-serif;
+    }
+
+    .login {
+      width: 85%;
+      max-width: 380px;
+      padding: 28px;
+      background: #1c1c29;
+      border-radius: 14px;
+    }
+
+    h2 {
+      text-align: center;
+      margin-top: 0;
+    }
+
+    label {
+      display: block;
+      margin-top: 14px;
+      font-size: 14px;
+      color: #c9c5d8;
+    }
+
+    input, button {
+      box-sizing: border-box;
+      width: 100%;
+      padding: 14px;
+      margin-top: 6px;
+      border-radius: 7px;
+      border: none;
+      font-size: 16px;
+    }
+
+    input:focus-visible,
+    button:focus-visible {
+      outline: 3px solid #b79cff;
+      outline-offset: 2px;
+    }
+
+    button {
+      margin-top: 18px;
+      background: #7957ff;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: .55;
+      cursor: not-allowed;
+    }
+
+    .password-wrap {
+      position: relative;
+    }
+
+    .password-wrap input {
+      padding-right: 55px;
+    }
+
+    .eye-button {
+      position: absolute;
+      right: 5px;
+      top: 6px;
+      width: 45px;
+      height: 45px;
+      margin: 0;
+      padding: 0;
+      background: transparent;
+      color: #c9c5d8;
+      font-size: 20px;
+    }
+
+    .forgot-button {
+      display: block;
+      width: auto;
+      margin: 12px 0 0 auto;
+      padding: 4px 0;
+      background: transparent;
+      color: #b79cff;
+      font-size: 13px;
+      font-weight: normal;
+    }
+
+    .back-button {
+      background: transparent;
+      color: #b79cff;
+      font-size: 14px;
+    }
+
+    #message {
+      text-align: center;
+      margin-top: 16px;
+      min-height: 1.4em;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .hint {
+      margin-top: 18px;
+      font-size: 12px;
+      color: #8f8aa0;
+      text-align: center;
+      line-height: 1.6;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="login">
+    <h2>AniVerse Owner Login</h2>
+
+    <form id="loginForm">
+
+      <label for="email">Owner email</label>
+      <input id="email" type="email" autocomplete="username" required>
+
+      <label for="password">Password</label>
+
+      <div class="password-wrap">
+        <input id="password" type="password" autocomplete="current-password" required>
+
+        <button class="eye-button" id="togglePassword" type="button"
+          aria-label="Show password" title="Show password">👁</button>
+      </div>
+
+      <button class="forgot-button" id="forgotPassword" type="button">
+        Forgot Password?
+      </button>
+
+      <button id="signInButton" type="submit">Sign In</button>
+
+    </form>
+
+    <form id="resetForm" class="hidden">
+
+      <label for="newPassword">New password (at least 12 characters)</label>
+
+      <div class="password-wrap">
+        <input id="newPassword" type="password" autocomplete="new-password" minlength="12" required>
+
+        <button class="eye-button" id="toggleNewPassword" type="button"
+          aria-label="Show password" title="Show password">👁</button>
+      </div>
+
+      <label for="confirmPassword">Confirm new password</label>
+      <input id="confirmPassword" type="password" autocomplete="new-password" minlength="12" required>
+
+      <button id="updatePasswordButton" type="submit">Update Password</button>
+
+      <button class="back-button" id="backToLogin" type="button">Back to Login</button>
+
+    </form>
+
+    <p id="message" aria-live="polite"></p>
+
+    <p class="hint">
+      Owner access only. Access to protected data must also be
+      enforced by Supabase authentication and database security policies.
+    </p>
+  </div>
+
+  <script>
+    // ======================================
+    // SUPABASE CONFIGURATION
+    // The URL and the public "publishable" (anon) key are safe to keep in a web page.
+    // NEVER put a "secret" or "service_role" key in a web page.
+    // ======================================
+
+    const SUPABASE_URL = "https://vngblxdxpxwdwutbbear.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_Y5KAX64RxlPxgOcoshT7Vw_9TJr_RPU";
+
+    const ADMIN_PAGE = "admin.html";
+    const REQUIRED_ROLE = "owner";
+
+    const MIN_PASSWORD = 12;
+    const MAX_FAILURES = 5;
+    const LOCK_SECONDS = 30;
+
+    const form = document.getElementById("loginForm");
+    const resetForm = document.getElementById("resetForm");
+    const message = document.getElementById("message");
+    const button = document.getElementById("signInButton");
+
+    function say(text) {
+      message.textContent = text;
+    }
+
+    // Read this BEFORE the Supabase library cleans the address bar:
+    // did the person arrive from a password-recovery email link?
+    let recoveryMode =
+      /type=recovery/.test(window.location.hash) ||
+      /[?&]code=/.test(window.location.search);
+
+    const linkError = /error_description=([^&]+)/.exec(window.location.hash);
+
+    let supabaseClient = null;
+
+    if (!window.supabase || typeof window.supabase.createClient !== "function") {
+      say("Couldn't load Supabase. Check your connection.");
+      button.disabled = true;
+    } else {
+      supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    }
+
+    function isOwner(user) {
+      return user?.app_metadata?.role === REQUIRED_ROLE;
+    }
+
+    function showResetForm() {
+      recoveryMode = true;
+      form.classList.add("hidden");
+      resetForm.classList.remove("hidden");
+      say("Enter and confirm your new password.");
+    }
+
+    // ======================================
+    // SHOW / HIDE PASSWORD
+    // ======================================
+
+    function setupPasswordToggle(inputId, buttonId) {
+      const input = document.getElementById(inputId);
+      const toggle = document.getElementById(buttonId);
+
+      toggle.addEventListener("click", () => {
+        const showing = input.type === "text";
+
+        input.type = showing ? "password" : "text";
+        toggle.textContent = showing ? "👁" : "🙈";
+        toggle.setAttribute("aria-label", showing ? "Show password" : "Hide password");
+        toggle.title = showing ? "Show password" : "Hide password";
+      });
+    }
+
+    function hidePasswordAgain(inputId, buttonId) {
+      const input = document.getElementById(inputId);
+      const toggle = document.getElementById(buttonId);
+      input.type = "password";
+      toggle.textContent = "👁";
+      toggle.setAttribute("aria-label", "Show password");
+      toggle.title = "Show password";
+    }
+
+    setupPasswordToggle("password", "togglePassword");
+    setupPasswordToggle("newPassword", "toggleNewPassword");
+
+    // ======================================
+    // CHECK EXISTING SESSION
+    // (skipped when you came from a recovery link, so you can set your new password first)
+    // ======================================
+
+    async function checkExistingSession() {
+      if (!supabaseClient || recoveryMode) return;
+
+      try {
+        const { data, error } = await supabaseClient.auth.getSession();
+        if (error || recoveryMode) return;
+
+        if (data?.session && isOwner(data.session.user)) {
+          window.location.replace(ADMIN_PAGE);
+        }
+      } catch {
+        // Show the normal login form.
+      }
+    }
+
+    // ======================================
+    // PASSWORD RECOVERY
+    // ======================================
+
+    document.getElementById("forgotPassword").addEventListener("click", async () => {
+      if (!supabaseClient) return;
+
+      const emailInput = document.getElementById("email");
+      const email = emailInput.value.trim();
+
+      if (!email || !emailInput.checkValidity()) {
+        say("Enter a valid owner email first.");
+        emailInput.focus();
+        return;
+      }
+
+      const forgotButton = document.getElementById("forgotPassword");
+      forgotButton.disabled = true;
+      say("Sending password recovery email...");
+
+      try {
+        // This exact address must be listed under Authentication > URL Configuration > Redirect URLs
+        const redirectUrl = window.location.origin + window.location.pathname;
+
+        const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+          redirectTo: redirectUrl
+        });
+
+        if (error) {
+          say(error.message);
+        } else {
+          say(
+            "If an account exists for that email, a password recovery link " +
+            "will be sent. Check your inbox and spam folder."
+          );
+        }
+      } catch {
+        say("Unable to send recovery email. Try again.");
+      } finally {
+        forgotButton.disabled = false;
+      }
+    });
+
+    // Opened a recovery link
+    if (supabaseClient) {
+      supabaseClient.auth.onAuthStateChange(event => {
+        if (event === "PASSWORD_RECOVERY") showResetForm();
+      });
+    }
+
+    if (recoveryMode && supabaseClient) {
+      say("Checking your recovery link...");
+    }
+
+    // Expired or already-used link
+    if (linkError) {
+      recoveryMode = false;
+      let reason = "";
+      try { reason = decodeURIComponent(linkError[1].replace(/\+/g, " ")); } catch { /* ignore */ }
+      say((reason || "That link is not valid.") + " Request a new recovery email.");
+    }
+
+    // ======================================
+    // UPDATE PASSWORD
+    // ======================================
+
+    resetForm.addEventListener("submit", async event => {
+      event.preventDefault();
+
+      if (!supabaseClient) return;
+
+      const newPassword = document.getElementById("newPassword").value;
+      const confirmPassword = document.getElementById("confirmPassword").value;
+      const updateButton = document.getElementById("updatePasswordButton");
+
+      if (newPassword !== confirmPassword) {
+        say("The passwords do not match.");
+        return;
+      }
+
+      if (newPassword.length < MIN_PASSWORD) {
+        say("Password must contain at least " + MIN_PASSWORD + " characters.");
+        return;
+      }
+
+      updateButton.disabled = true;
+      say("Updating your password...");
+
+      let done = false;
+
+      try {
+        // Make sure this is the owner BEFORE changing anything
+        const { data: current, error: userError } = await supabaseClient.auth.getUser();
+
+        if (userError || !isOwner(current?.user)) {
+          await supabaseClient.auth.signOut();
+          say("Owner verification failed. Contact the administrator.");
+          return;
+        }
+
+        const { error } = await supabaseClient.auth.updateUser({ password: newPassword });
+
+        if (error) {
+          say(error.message);
+          return;
+        }
+
+        done = true;
+        say("Password updated successfully. Opening dashboard...");
+        window.location.replace(ADMIN_PAGE);
+
+      } catch {
+        say("Unable to update password. Try again.");
+      } finally {
+        updateButton.disabled = done;
+        document.getElementById("newPassword").value = "";
+        document.getElementById("confirmPassword").value = "";
+        hidePasswordAgain("newPassword", "toggleNewPassword");
+      }
+    });
+
+    // ======================================
+    // BACK TO LOGIN
+    // ======================================
+
+    document.getElementById("backToLogin").addEventListener("click", () => {
+      resetForm.classList.add("hidden");
+      form.classList.remove("hidden");
+      say("");
+    });
+
+    // ======================================
+    // LOGIN ATTEMPT CONTROL
+    // ======================================
+
+    let failures = 0;
+
+    function lockForAWhile() {
+      let remaining = LOCK_SECONDS;
+
+      button.disabled = true;
+      say("Too many attempts. Try again in " + remaining + " seconds.");
+
+      const timer = setInterval(() => {
+        remaining--;
+
+        if (remaining <= 0) {
+          clearInterval(timer);
+          failures = 0;
+          button.disabled = false;
+          say("");
+        } else {
+          say("Too many attempts. Try again in " + remaining + " seconds.");
+        }
+      }, 1000);
+    }
+
+    // ======================================
+    // OWNER LOGIN
+    // ======================================
+
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+
+      if (!supabaseClient) return;
+
+      button.disabled = true;
+      say("Signing in...");
+
+      let goingToAdmin = false;
+
+      try {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({
+          email: document.getElementById("email").value.trim(),
+          password: document.getElementById("password").value
+        });
+
+        if (error) {
+          failures++;
+          say(error.message);
+          return;
+        }
+
+        // Verify owner role
+        if (!isOwner(data.user)) {
+          await supabaseClient.auth.signOut();
+          failures++;
+          say("Access denied. Owner account required.");
+          return;
+        }
+
+        goingToAdmin = true;
+        say("Owner verified. Opening dashboard...");
+        window.location.replace(ADMIN_PAGE);
+
+      } catch (error) {
+        say("Something went wrong. Please try again.");
+
+      } finally {
+        document.getElementById("password").value = "";
+        hidePasswordAgain("password", "togglePassword");
+
+        if (!goingToAdmin) {
+          if (failures >= MAX_FAILURES) {
+            lockForAWhile();
+          } else {
+            button.disabled = false;
+          }
+        }
+      }
+    });
+
+    checkExistingSession();
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>AniVerse Admin</title>
+
+  <!-- Tip: replace "@2" with an exact version number from npmjs.com/package/@supabase/supabase-js -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: #101018; color: #fff; font-family: Arial, sans-serif; line-height: 1.5; }
+    .gate { min-height: 100vh; display: grid; place-items: center; text-align: center; padding: 20px; color: #c9c5d8; }
+    .wrap { max-width: 900px; margin: 0 auto; padding: 24px 16px 60px; }
+    header.bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 22px; }
+    h1 { font-size: 24px; margin: 0; }
+    h2 { font-size: 18px; margin: 0 0 12px; }
+    .muted { color: #9a95ad; font-size: 13px; }
+    .panel { background: #1c1c29; border-radius: 14px; padding: 20px; margin-bottom: 20px; }
+    button, .link-button { font: inherit; border: 0; border-radius: 8px; padding: 10px 16px; background: #7957ff; color: #fff; font-weight: bold; cursor: pointer; text-decoration: none; display: inline-block; }
+    button.secondary, .link-button.secondary { background: #2a2a3d; }
+    button.danger { background: #b4234a; }
+    button:focus-visible, a:focus-visible { outline: 3px solid #b79cff; outline-offset: 2px; }
+    button:disabled { opacity: .55; cursor: not-allowed; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; }
+    .msg { border: 1px solid #2f2f45; border-radius: 12px; padding: 14px; margin-top: 12px; }
+    .msg.unread { border-color: #7957ff; background: rgba(121,87,255,.08); }
+    .msg h3 { font-size: 15px; margin: 0 0 4px; overflow-wrap: anywhere; }
+    .msg p { margin: 8px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .tag { display: inline-block; font-size: 11px; padding: 3px 9px; border-radius: 20px; background: rgba(121,87,255,.2); color: #d8c8ff; margin-left: 6px; }
+    #status { min-height: 1.4em; }
+  </style>
+</head>
+<body>
+
+  <!-- Shown until the owner is verified. Nothing else is visible before that. -->
+  <div class="gate" id="gate" role="status">Checking access...</div>
+
+  <main class="wrap" id="dashboard" hidden>
+
+    <header class="bar">
+      <div>
+        <h1>AniVerse Admin</h1>
+        <div class="muted" id="who"></div>
+      </div>
+      <div class="row">
+        <a class="link-button secondary" href="index.html">View site</a>
+        <button type="button" id="signOut">Sign out</button>
+      </div>
+    </header>
+
+    <section class="panel">
+      <h2>Access</h2>
+      <p class="muted">
+        This page checked with the Supabase server that you are the owner.
+        Hiding this page is only a convenience: your data is protected by the
+        security rules (Row Level Security) in your Supabase project.
+      </p>
+    </section>
+
+    <section class="panel">
+      <div class="row" style="justify-content:space-between;align-items:center">
+        <h2 style="margin:0">Contact messages <span class="tag" id="unreadCount">0 unread</span></h2>
+        <button type="button" class="secondary" id="refresh">Refresh</button>
+      </div>
+      <p class="muted" id="status" aria-live="polite"></p>
+      <div id="messages"></div>
+    </section>
+
+  </main>
+
+  <script>
+    const SUPABASE_URL = "https://vngblxdxpxwdwutbbear.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_Y5KAX64RxlPxgOcoshT7Vw_9TJr_RPU";
+
+    const LOGIN_PAGE = "owner-login.html";
+    const REQUIRED_ROLE = "owner";
+
+    const $ = id => document.getElementById(id);
+    const gate = $("gate");
+    const dashboard = $("dashboard");
+    const statusLine = $("status");
+
+    let supabaseClient = null;
+    let leaving = false;
+
+    function goToLogin() {
+      if (leaving) return;
+      leaving = true;
+      window.location.replace(LOGIN_PAGE);
+    }
+
+    function isOwner(user) {
+      return user?.app_metadata?.role === REQUIRED_ROLE;
+    }
+
+    if (!window.supabase || typeof window.supabase.createClient !== "function") {
+      gate.textContent = "Couldn't load Supabase. Check your connection and refresh.";
+    } else {
+      supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    }
+
+    // ======================================
+    // GUARD: nothing is shown until the SERVER confirms the owner
+    // ======================================
+    async function guard() {
+      if (!supabaseClient) return;
+
+      try {
+        const { data: sessionData } = await supabaseClient.auth.getSession();
+
+        if (!sessionData?.session) {
+          goToLogin();
+          return;
+        }
+
+        // getUser() asks the Supabase server (it does not just trust what is stored in the browser)
+        const { data, error } = await supabaseClient.auth.getUser();
+
+        if (error || !isOwner(data?.user)) {
+          await supabaseClient.auth.signOut();
+          goToLogin();
+          return;
+        }
+
+        showDashboard(data.user);
+
+      } catch {
+        gate.textContent = "Something went wrong while checking access. Redirecting to login...";
+        goToLogin();
+      }
+    }
+
+    // If you sign out in another tab, leave this page too
+    if (supabaseClient) {
+      supabaseClient.auth.onAuthStateChange(event => {
+        if (event === "SIGNED_OUT") goToLogin();
+      });
+    }
+
+    function showDashboard(user) {
+      $("who").textContent = "Signed in as " + (user.email || "owner");
+      gate.hidden = true;
+      dashboard.hidden = false;
+      loadMessages();
+    }
+
+    $("signOut").addEventListener("click", async () => {
+      try { await supabaseClient.auth.signOut(); } catch { /* ignore */ }
+      goToLogin();
+    });
+
+    // ======================================
+    // CONTACT MESSAGES (only the owner can read these: enforced by the database)
+    // ======================================
+    function setStatus(text) {
+      statusLine.textContent = text;
+    }
+
+    function tableMissing(error) {
+      const text = ((error.code || "") + " " + (error.message || "")).toLowerCase();
+      return text.includes("42p01") || text.includes("pgrst205") || text.includes("does not exist") || text.includes("schema cache");
+    }
+
+    function makeButton(label, className, onClick) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = label;
+      if (className) b.className = className;
+      b.addEventListener("click", onClick);
+      return b;
+    }
+
+    function renderMessage(item) {
+      const box = document.createElement("article");
+      box.className = "msg" + (item.is_read ? "" : " unread");
+
+      const title = document.createElement("h3");
+      title.textContent = item.name || "Unknown";
+      if (item.topic) {
+        const tag = document.createElement("span");
+        tag.className = "tag";
+        tag.textContent = item.topic;
+        title.appendChild(tag);
+      }
+
+      const meta = document.createElement("div");
+      meta.className = "muted";
+      const when = item.created_at ? new Date(item.created_at).toLocaleString() : "";
+      meta.textContent = [item.email, when].filter(Boolean).join(" · ");
+
+      const body = document.createElement("p");
+      body.textContent = item.message;
+
+      const actions = document.createElement("div");
+      actions.className = "row";
+
+      actions.append(
+        makeButton(item.is_read ? "Mark unread" : "Mark read", "secondary", () => setRead(item.id, !item.is_read)),
+        makeButton("Delete", "danger", () => removeMessage(item.id))
+      );
+
+      box.append(title, meta, body, actions);
+      return box;
+    }
+
+    async function loadMessages() {
+      setStatus("Loading messages...");
+
+      const { data, error } = await supabaseClient
+        .from("contact_messages")
+        .select("id, created_at, name, email, topic, message, is_read")
+        .order("created_at", { ascending: false })
+        .limit(50);
+
+      const list = $("messages");
+      list.replaceChildren();
+
+      if (error) {
+        $("unreadCount").textContent = "0 unread";
+        setStatus(
+          tableMissing(error)
+            ? "The messages table isn't set up yet. Run supabase-setup.sql in the Supabase SQL Editor."
+            : "Couldn't load messages: " + error.message
+        );
+        return;
+      }
+
+      const rows = data || [];
+      const unread = rows.filter(r => !r.is_read).length;
+      $("unreadCount").textContent = unread + " unread";
+
+      if (rows.length === 0) {
+        setStatus("No messages yet.");
+        return;
+      }
+
+      setStatus("Showing the latest " + rows.length + " message" + (rows.length === 1 ? "" : "s") + ".");
+      rows.forEach(row => list.appendChild(renderMessage(row)));
+    }
+
+    async function setRead(id, value) {
+      const { error } = await supabaseClient.from("contact_messages").update({ is_read: value }).eq("id", id);
+      if (error) setStatus("Couldn't update: " + error.message);
+      else loadMessages();
+    }
+
+    async function removeMessage(id) {
+      if (!confirm("Delete this message? This can't be undone.")) return;
+
+      const { error } = await supabaseClient.from("contact_messages").delete().eq("id", id);
+      if (error) setStatus("Couldn't delete: " + error.message);
+      else loadMessages();
+    }
+
+    $("refresh").addEventListener("click", loadMessages);
+
+    guard();
+  </script>
+</body>
+</html>
