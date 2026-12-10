@@ -1,0 +1,156 @@
+
+// ======================================
+// AniVerse Analytics
+// Owner-only statistics through Supabase
+// ======================================
+
+(function () {
+  "use strict";
+
+  const SUPABASE_URL = "https://vngblxdxpxwdwutbbear.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_Y5KAX64RxlPxgOcoshT7Vw_9TJr_RPU";
+
+  const CONSENT_KEY = "aniverse_analytics_consent";
+  const VISITOR_KEY = "aniverse_analytics_visitor";
+
+  // Respect Do Not Track and Global Privacy Control.
+  if (
+    navigator.doNotTrack === "1" ||
+    window.doNotTrack === "1" ||
+    navigator.msDoNotTrack === "1" ||
+    navigator.globalPrivacyControl === true
+  ) return;
+
+  // Do not track admin pages.
+  const path = window.location.pathname.toLowerCase();
+
+  if (
+    path.endsWith("/admin.html") ||
+    path.endsWith("/admin-login.html") ||
+    path.endsWith("/owner-login.html")
+  ) return;
+
+  // Only run on HTTP or HTTPS websites.
+  if (!["https:", "http:"].includes(location.protocol)) return;
+
+  // Get a persistent anonymous browser ID.
+  function getVisitorId() {
+    let id = localStorage.getItem(VISITOR_KEY);
+
+    if (!id) {
+      if (crypto.randomUUID) {
+        id = crypto.randomUUID();
+      } else {
+        id = "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
+          const r = Math.random() * 16 | 0;
+          return (c === "x" ? r : (r & 3 | 8)).toString(16);
+        });
+      }
+
+      localStorage.setItem(VISITOR_KEY, id);
+    }
+
+    return id;
+  }
+
+  // Send a visit to our existing Supabase function.
+  async function recordVisit() {
+    try {
+      const visitorId = getVisitorId();
+
+      const response = await fetch(
+        SUPABASE_URL + "/rest/v1/rpc/track_aniverse_visit",
+        {
+          method: "POST",
+          headers: {
+            "apikey": SUPABASE_KEY,
+            "Authorization": "Bearer " + SUPABASE_KEY,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            p_visitor_id: visitorId,
+            p_page_path: path.slice(0, 200)
+          })
+        }
+      );
+
+      if (!response.ok) {
+        console.warn("AniVerse analytics could not record this visit.");
+      }
+    } catch (error) {
+      console.warn("AniVerse analytics error:", error);
+    }
+  }
+
+  // Display the consent notice.
+  function showConsentNotice() {
+    if (document.getElementById("aniverse-consent")) return;
+
+    const box = document.createElement("div");
+    box.id = "aniverse-consent";
+
+    box.innerHTML = `
+      <div style="
+        position:fixed;
+        bottom:15px;
+        left:15px;
+        right:15px;
+        z-index:99999;
+        background:#171717;
+        color:white;
+        padding:18px;
+        border-radius:12px;
+        box-shadow:0 4px 20px rgba(0,0,0,.3);
+        font-family:Arial,sans-serif;
+        font-size:14px;
+      ">
+        <strong>AniVerse Analytics</strong>
+        <p style="line-height:1.5;margin:10px 0;">
+          Allow anonymous analytics to help us understand website visits
+          and improve AniVerse? Your choice is optional.
+        </p>
+        <button id="aniverse-accept" style="
+          background:#16a34a;color:white;border:0;
+          padding:10px 16px;border-radius:7px;
+          margin-right:8px;cursor:pointer;
+        ">Accept</button>
+        <button id="aniverse-reject" style="
+          background:#444;color:white;border:0;
+          padding:10px 16px;border-radius:7px;
+          cursor:pointer;
+        ">Reject</button>
+      </div>
+    `;
+
+    document.body.appendChild(box);
+
+    document.getElementById("aniverse-accept").onclick = function () {
+      localStorage.setItem(CONSENT_KEY, "accepted");
+      box.remove();
+      recordVisit();
+    };
+
+    document.getElementById("aniverse-reject").onclick = function () {
+      localStorage.setItem(CONSENT_KEY, "rejected");
+      box.remove();
+    };
+  }
+
+  // Start only after the page has loaded.
+  function startAnalytics() {
+    const consent = localStorage.getItem(CONSENT_KEY);
+
+    if (consent === "accepted") {
+      recordVisit();
+    } else if (consent !== "rejected") {
+      showConsentNotice();
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", startAnalytics);
+  } else {
+    startAnalytics();
+  }
+
+})();
