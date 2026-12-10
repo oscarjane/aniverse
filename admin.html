@@ -106,20 +106,23 @@
     // GUARD: nothing is shown until the SERVER confirms the owner
     // ======================================
     async function guard() {
-      if (!supabaseClient) return;
+      if (!supabaseClient) {
+        gate.textContent = "Unable to connect to Supabase.";
+        return;
+      }
 
       try {
-        const { data: sessionData } = await supabaseClient.auth.getSession();
+        const { data: sessionData, error: sessionError } =
+          await supabaseClient.auth.getSession();
 
-        if (!sessionData?.session) {
+        if (sessionError || !sessionData?.session) {
           goToLogin();
           return;
         }
 
-        // getUser() asks the Supabase server (it does not just trust what is stored in the browser)
         const { data, error } = await supabaseClient.auth.getUser();
 
-        if (error || !isOwner(data?.user)) {
+        if (error || !data?.user || !isOwner(data.user)) {
           await supabaseClient.auth.signOut();
           goToLogin();
           return;
@@ -127,9 +130,9 @@
 
         showDashboard(data.user);
 
-      } catch {
-        gate.textContent = "Something went wrong while checking access. Redirecting to login...";
-        goToLogin();
+      } catch (error) {
+        console.error("Access check failed:", error);
+        gate.textContent = "Unable to verify access. Please refresh.";
       }
     }
 
