@@ -183,6 +183,111 @@ function writeCached(key, data) {
   }
 }
 
+async function fetchJikanFallback(feed, page) {
+  let endpoint;
+
+  if (feed.name === "airing") {
+    endpoint = "https://api.jikan.moe/v4/seasons/now";
+  } else if (feed.name === "upcoming") {
+    endpoint = "https://api.jikan.moe/v4/seasons/upcoming";
+  } else if (feed.name === "toprated") {
+    endpoint = "https://api.jikan.moe/v4/top/anime";
+  } else {
+    endpoint = "https://api.jikan.moe/v4/top/anime?filter=bypopularity";
+  }
+
+  const separator = endpoint.includes("?") ? "&" : "?";
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 12000);
+
+  let response;
+  try {
+    response = await fetch(`${endpoint}${separator}page=${page}&limit=${feed.perPage}&sfw=true`, {
+      headers: { "Accept": "application/json" },
+      signal: controller.signal
+    });
+  } finally {
+    clearTimeout(timeout);
+  }
+
+  if (!response.ok) throw new Error("Fallback request failed: " + response.status);
+
+  const result = await response.json();
+  if (!Array.isArray(result.data)) throw new Error("No fallback anime data received.");
+
+  const media = result.data.map(anime => ({
+    id: anime.mal_id,
+    title: {
+      english: anime.title_english || null,
+      romaji: anime.title || null
+    },
+    averageScore: typeof anime.score === "number" ? Math.round(anime.score * 10) : null,
+    episodes: anime.episodes ?? null,
+    genres: Array.isArray(anime.genres)
+        ? anime.genres.map(genre => genre.name)
+        : [],
+    status: feed.name === "airing"
+      ? "RELEASING"
+      : feed.name === "upcoming"
+        ? "NOT_YET_RELEASED"
+        : anime.status === "Currently Airing"
+          ? "RELEASING"
+          : "FINISHED",
+    coverImage: {
+      large: anime.images?.jpg?.large_image_url || anime.images?.jpg?.image_url || null,
+      extraLarge: anime.images?.jpg?.large_image_url || null
+    },
+    siteUrl: anime.url || null,
+    startDate: {
+      year: anime.aired?.prop?.from?.year || anime.year || null,
+      month: anime.aired?.prop?.from?.month || null,
+      day: anime.aired?.prop?.from?.day || null
+    },
+    nextAiringEpisode: null
+  }));
+
+  return {
+    media,
+    hasNext: Boolean(result.pagination?.has_next_page)
+  };
+}
+
+function getFallbackMedia(feed) {
+  const catalogue = [
+    { id: 21, title: "One Piece", score: 89, episodes: null, genres: ["Action", "Adventure", "Comedy"], status: "RELEASING", year: 1999 },
+    { id: 1535, title: "Death Note", score: 85, episodes: 37, genres: ["Mystery", "Psychological", "Supernatural"], status: "FINISHED", year: 2006 },
+    { id: 16498, title: "Attack on Titan", score: 85, episodes: 25, genres: ["Action", "Drama", "Fantasy"], status: "FINISHED", year: 2013 },
+    { id: 101922, title: "Demon Slayer", score: 84, episodes: null, genres: ["Action", "Fantasy", "Supernatural"], status: "RELEASING", year: 2019 },
+    { id: 113415, title: "Jujutsu Kaisen", score: 85, episodes: null, genres: ["Action", "Fantasy", "Supernatural"], status: "RELEASING", year: 2020 },
+    { id: 11061, title: "Hunter x Hunter", score: 90, episodes: 148, genres: ["Action", "Adventure", "Fantasy"], status: "FINISHED", year: 2011 },
+    { id: 151807, title: "Solo Leveling", score: 82, episodes: null, genres: ["Action", "Fantasy"], status: "RELEASING", year: 2024 },
+    { id: 154587, title: "Frieren: Beyond Journey's End", score: 92, episodes: null, genres: ["Adventure", "Drama", "Fantasy"], status: "FINISHED", year: 2023 }
+  ];
+  const airing = catalogue.filter(item => item.status === "RELEASING");
+  const upcoming = [
+    { id: 20912, title: "Haikyuu!!: The Dumpster Battle", score: 86, episodes: 1, genres: ["Sports", "Drama"], status: "NOT_YET_RELEASED", year: 2024 },
+    { id: 162670, title: "Blue Lock vs. U-20 Japan", score: 79, episodes: null, genres: ["Sports", "Drama"], status: "NOT_YET_RELEASED", year: 2024 },
+    { id: 183313, title: "The Apothecary Diaries Season 2", score: 86, episodes: null, genres: ["Drama", "Mystery"], status: "NOT_YET_RELEASED", year: 2025 }
+  ];
+  let source = feed.name === "airing" ? airing : feed.name === "upcoming" ? upcoming : catalogue;
+  if (activeGenre !== "All") {
+    source = source.filter(item => item.genres.includes(activeGenre));
+  }
+
+  return source.map(item => ({
+    id: item.id,
+    title: { english: item.title, romaji: item.title },
+    averageScore: item.score,
+    episodes: item.episodes,
+    genres: item.genres,
+    status: item.status,
+    coverImage: { large: null, extraLarge: null },
+    siteUrl: `https://anilist.co/anime/${item.id}`,
+    startDate: { year: item.year, month: null, day: null },
+    nextAiringEpisode: null
+  }));
+}
+
 async function fetchFeedPage(feed, page, genre) {
   const status = activeFilters.status === "All"
     ? feed.status
@@ -194,31 +299,50 @@ async function fetchFeedPage(feed, page, genre) {
   const exactYear = /^\d+$/.test(activeFilters.year) ? Number(activeFilters.year) : null;
   const sort = activeFilters.sort === "feed" ? [feed.sort] : [activeFilters.sort];
 
-  const response = await fetch(API_URL, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "Accept": "application/json" },
-    body: JSON.stringify({
-      query: buildQuery(feed),
-      variables: {
-        page,
-        genre: genre === "All" ? null : genre,
-        status: status || null,
-        format: format || null,
-        season,
-        seasonYear: exactYear,
-        minScore: activeFilters.score > 0 ? activeFilters.score : null,
-        sort
-      }
-    })
-  });
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 12000);
+    let response;
 
-  if (!response.ok) throw new Error("AniList request failed: " + response.status);
+    try {
+      response = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        signal: controller.signal,
+        body: JSON.stringify({
+          query: buildQuery(feed),
+          variables: {
+            page,
+            genre: genre === "All" ? null : genre,
+            status: status || null,
+            format: format || null,
+            season,
+            seasonYear: exactYear,
+            minScore: activeFilters.score > 0 ? activeFilters.score : null,
+            sort
+          }
+        })
+      });
+    } finally {
+      clearTimeout(timeout);
+    }
 
-  const result = await response.json();
-  const pageData = result.data?.Page;
-  if (!pageData || !Array.isArray(pageData.media)) throw new Error("No anime data received.");
+    if (!response.ok) throw new Error("AniList request failed: " + response.status);
 
-  return { media: pageData.media, hasNext: Boolean(pageData.pageInfo?.hasNextPage) };
+    const result = await response.json();
+    const pageData = result.data?.Page;
+    if (!pageData || !Array.isArray(pageData.media)) throw new Error("No anime data received.");
+
+    return { media: pageData.media, hasNext: Boolean(pageData.pageInfo?.hasNextPage) };
+  } catch (anilistError) {
+    console.warn(`AniList ${feed.name} unavailable; trying fallback API:`, anilistError);
+    try {
+      return await fetchJikanFallback(feed, page);
+    } catch (fallbackError) {
+      console.warn(`Fallback API ${feed.name} unavailable; using cached catalogue:`, fallbackError);
+      return { media: getFallbackMedia(feed), hasNext: false };
+    }
+  }
 }
 
 
