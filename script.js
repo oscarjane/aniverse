@@ -375,7 +375,7 @@ async function loadFeed(feed, reset = false) {
     activeFilters.score,
     activeFilters.sort
   ].join(":");
-  const cacheKey = `aniverse-feed-v2:${filterKey}`;
+  const cacheKey = `aniverse-feed-v3:${filterKey}`;
   const cacheable =
     genre === "All" &&
     page === 1 &&
@@ -481,6 +481,61 @@ window.addEventListener("watchlistchange", () => {
 // POSTERS + CARDS
 // ======================================
 
+async function hydratePosterCover(anime, poster) {
+  const cacheKey = `aniverse-cover-v1:${anime.id}:${anime.title}`;
+  let url = null;
+
+  try {
+    const cached = JSON.parse(localStorage.getItem(cacheKey) || "null");
+    if (cached?.url) url = cached.url;
+  } catch {
+    /* ignore bad cache */
+  }
+
+  if (!url) {
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 8000);
+      let response;
+
+      try {
+        response = await fetch(
+          `https://api.jikan.moe/v4/anime?q=${encodeURIComponent(anime.title)}&limit=1&sfw=true`,
+          { headers: { "Accept": "application/json" }, signal: controller.signal }
+        );
+      } finally {
+        clearTimeout(timeout);
+      }
+
+      if (response.ok) {
+        const result = await response.json();
+        url = result.data?.[0]?.images?.jpg?.large_image_url ||
+          result.data?.[0]?.images?.jpg?.image_url || null;
+      }
+    } catch {
+      /* keep the fallback poster */
+    }
+  }
+
+  if (!url?.startsWith("https://")) return;
+
+  try {
+    localStorage.setItem(cacheKey, JSON.stringify({ url }));
+  } catch {
+    /* storage full or blocked: ignore */
+  }
+
+  const image = document.createElement("img");
+  image.src = url;
+  image.alt = anime.title + " anime poster";
+  image.loading = "lazy";
+  image.decoding = "async";
+  image.addEventListener("error", () => image.remove(), { once: true });
+
+  poster.querySelector(".poster-fallback")?.remove();
+  poster.prepend(image);
+}
+
 function createFallbackPoster(anime) {
   const fallback = document.createElement("div");
   fallback.className = "poster-fallback";
@@ -504,10 +559,12 @@ function createPoster(anime) {
     image.addEventListener("error", () => {
       image.remove();
       poster.prepend(createFallbackPoster(anime));
+      hydratePosterCover(anime, poster);
     });
     poster.appendChild(image);
   } else {
     poster.appendChild(createFallbackPoster(anime));
+    hydratePosterCover(anime, poster);
   }
 
   return poster;
