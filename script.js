@@ -12,14 +12,6 @@ const ALERT_CHECK_MINUTES = 10;
 const $ = (selector, root = document) => root.querySelector(selector);
 
 let activeGenre = "All";
-const activeFilters = {
-  status: "All",
-  format: "All",
-  season: "All",
-  year: "All",
-  score: 0,
-  sort: "feed"
-};
 
 const GRADIENTS = [
   ["#7f1d1d", "#111827"], ["#312e81", "#111827"], ["#166534", "#111827"],
@@ -33,11 +25,11 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
 // ======================================
 
 const FEEDS = {
-  trending: { sort: "TRENDING_DESC", status: null, format: null, minPopularity: null, perPage: 12 },
-  airing:   { sort: "POPULARITY_DESC", status: "RELEASING", format: "TV", minPopularity: null, perPage: 8, showNext: true },
-  upcoming: { sort: "POPULARITY_DESC", status: "NOT_YET_RELEASED", format: "TV", minPopularity: null, perPage: 8 },
-  popular:  { sort: "POPULARITY_DESC", status: null, format: null, minPopularity: null, perPage: 12 },
-  toprated: { sort: "SCORE_DESC", status: null, format: null, minPopularity: 50000, perPage: 12 }
+  trending: { sort: "TRENDING_DESC",   args: "",                                   perPage: 12 },
+  airing:   { sort: "POPULARITY_DESC", args: "status: RELEASING, format: TV",      perPage: 8,  showNext: true },
+  upcoming: { sort: "POPULARITY_DESC", args: "status: NOT_YET_RELEASED, format: TV", perPage: 8 },
+  popular:  { sort: "POPULARITY_DESC", args: "",                                   perPage: 12 },
+  toprated: { sort: "SCORE_DESC",      args: "popularity_greater: 50000",          perPage: 12 }
 };
 
 Object.entries(FEEDS).forEach(([name, feed]) => {
@@ -67,30 +59,10 @@ const MEDIA_FIELDS = `
 
 function buildQuery(feed) {
   return `
-    query (
-      $page: Int,
-      $genre: String,
-      $status: MediaStatus,
-      $format: MediaFormat,
-      $season: MediaSeason,
-      $seasonYear: Int,
-      $minScore: Int,
-      $sort: [MediaSort]
-    ) {
+    query ($page: Int, $genre: String) {
       Page(page: $page, perPage: ${feed.perPage}) {
         pageInfo { hasNextPage }
-        media(
-          type: ANIME,
-          isAdult: false,
-          sort: $sort,
-          genre: $genre,
-          status: $status,
-          format: $format,
-          season: $season,
-          seasonYear: $seasonYear,
-          averageScore_greater: $minScore
-          ${feed.minPopularity ? ", popularity_greater: " + feed.minPopularity : ""}
-        ) {
+        media(type: ANIME, isAdult: false, sort: [${feed.sort}], genre: $genre${feed.args ? ", " + feed.args : ""}) {
           ${MEDIA_FIELDS}
         }
       }
@@ -160,7 +132,6 @@ function normalize(media, feed) {
     soon,
     ongoing: media.status === "RELEASING",
     startText: soon ? formatStartDate(media.startDate) : null,
-    startYear: media.startDate?.year || null,
     next: feed.showNext && media.nextAiringEpisode ? media.nextAiringEpisode : null
   };
 }
@@ -183,166 +154,23 @@ function writeCached(key, data) {
   }
 }
 
-async function fetchJikanFallback(feed, page) {
-  let endpoint;
+async function fetchFeedPage(feed, page, genre) {
+  const response = await fetch(API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Accept": "application/json" },
+    body: JSON.stringify({
+      query: buildQuery(feed),
+      variables: { page, genre: genre === "All" ? null : genre }
+    })
+  });
 
-  if (feed.name === "airing") {
-    endpoint = "https://api.jikan.moe/v4/seasons/now";
-  } else if (feed.name === "upcoming") {
-    endpoint = "https://api.jikan.moe/v4/seasons/upcoming";
-  } else if (feed.name === "toprated") {
-    endpoint = "https://api.jikan.moe/v4/top/anime";
-  } else {
-    endpoint = "https://api.jikan.moe/v4/top/anime?filter=bypopularity";
-  }
-
-  const separator = endpoint.includes("?") ? "&" : "?";
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 12000);
-
-  let response;
-  try {
-    response = await fetch(`${endpoint}${separator}page=${page}&limit=${feed.perPage}&sfw=true`, {
-      headers: { "Accept": "application/json" },
-      signal: controller.signal
-    });
-  } finally {
-    clearTimeout(timeout);
-  }
-
-  if (!response.ok) throw new Error("Fallback request failed: " + response.status);
+  if (!response.ok) throw new Error("AniList request failed: " + response.status);
 
   const result = await response.json();
-  if (!Array.isArray(result.data)) throw new Error("No fallback anime data received.");
+  const pageData = result.data?.Page;
+  if (!pageData || !Array.isArray(pageData.media)) throw new Error("No anime data received.");
 
-  const media = result.data.map(anime => ({
-    id: anime.mal_id,
-    title: {
-      english: anime.title_english || null,
-      romaji: anime.title || null
-    },
-    averageScore: typeof anime.score === "number" ? Math.round(anime.score * 10) : null,
-    episodes: anime.episodes ?? null,
-    genres: Array.isArray(anime.genres)
-        ? anime.genres.map(genre => genre.name)
-        : [],
-    status: feed.name === "airing"
-      ? "RELEASING"
-      : feed.name === "upcoming"
-        ? "NOT_YET_RELEASED"
-        : anime.status === "Currently Airing"
-          ? "RELEASING"
-          : "FINISHED",
-    coverImage: {
-      large: anime.images?.jpg?.large_image_url || anime.images?.jpg?.image_url || null,
-      extraLarge: anime.images?.jpg?.large_image_url || null
-    },
-    siteUrl: anime.url || null,
-    startDate: {
-      year: anime.aired?.prop?.from?.year || anime.year || null,
-      month: anime.aired?.prop?.from?.month || null,
-      day: anime.aired?.prop?.from?.day || null
-    },
-    nextAiringEpisode: null
-  }));
-
-  return {
-    media,
-    hasNext: Boolean(result.pagination?.has_next_page)
-  };
-}
-
-function getFallbackMedia(feed) {
-  const catalogue = [
-    { id: 21, title: "One Piece", score: 89, episodes: null, genres: ["Action", "Adventure", "Comedy"], status: "RELEASING", year: 1999 },
-    { id: 1535, title: "Death Note", score: 85, episodes: 37, genres: ["Mystery", "Psychological", "Supernatural"], status: "FINISHED", year: 2006 },
-    { id: 16498, title: "Attack on Titan", score: 85, episodes: 25, genres: ["Action", "Drama", "Fantasy"], status: "FINISHED", year: 2013 },
-    { id: 101922, title: "Demon Slayer", score: 84, episodes: null, genres: ["Action", "Fantasy", "Supernatural"], status: "RELEASING", year: 2019 },
-    { id: 113415, title: "Jujutsu Kaisen", score: 85, episodes: null, genres: ["Action", "Fantasy", "Supernatural"], status: "RELEASING", year: 2020 },
-    { id: 11061, title: "Hunter x Hunter", score: 90, episodes: 148, genres: ["Action", "Adventure", "Fantasy"], status: "FINISHED", year: 2011 },
-    { id: 151807, title: "Solo Leveling", score: 82, episodes: null, genres: ["Action", "Fantasy"], status: "RELEASING", year: 2024 },
-    { id: 154587, title: "Frieren: Beyond Journey's End", score: 92, episodes: null, genres: ["Adventure", "Drama", "Fantasy"], status: "FINISHED", year: 2023 }
-  ];
-  const airing = catalogue.filter(item => item.status === "RELEASING");
-  const upcoming = [
-    { id: 20912, title: "Haikyuu!!: The Dumpster Battle", score: 86, episodes: 1, genres: ["Sports", "Drama"], status: "NOT_YET_RELEASED", year: 2024 },
-    { id: 162670, title: "Blue Lock vs. U-20 Japan", score: 79, episodes: null, genres: ["Sports", "Drama"], status: "NOT_YET_RELEASED", year: 2024 },
-    { id: 183313, title: "The Apothecary Diaries Season 2", score: 86, episodes: null, genres: ["Drama", "Mystery"], status: "NOT_YET_RELEASED", year: 2025 }
-  ];
-  let source = feed.name === "airing" ? airing : feed.name === "upcoming" ? upcoming : catalogue;
-  if (activeGenre !== "All") {
-    source = source.filter(item => item.genres.includes(activeGenre));
-  }
-
-  return source.map(item => ({
-    id: item.id,
-    title: { english: item.title, romaji: item.title },
-    averageScore: item.score,
-    episodes: item.episodes,
-    genres: item.genres,
-    status: item.status,
-    coverImage: { large: null, extraLarge: null },
-    siteUrl: `https://anilist.co/anime/${item.id}`,
-    startDate: { year: item.year, month: null, day: null },
-    nextAiringEpisode: null
-  }));
-}
-
-async function fetchFeedPage(feed, page, genre) {
-  const status = activeFilters.status === "All"
-    ? feed.status
-    : activeFilters.status;
-  const format = activeFilters.format === "All"
-    ? feed.format
-    : activeFilters.format;
-  const season = activeFilters.season === "All" ? null : activeFilters.season;
-  const exactYear = /^\d+$/.test(activeFilters.year) ? Number(activeFilters.year) : null;
-  const sort = activeFilters.sort === "feed" ? [feed.sort] : [activeFilters.sort];
-
-  try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 12000);
-    let response;
-
-    try {
-      response = await fetch(API_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Accept": "application/json" },
-        signal: controller.signal,
-        body: JSON.stringify({
-          query: buildQuery(feed),
-          variables: {
-            page,
-            genre: genre === "All" ? null : genre,
-            status: status || null,
-            format: format || null,
-            season,
-            seasonYear: exactYear,
-            minScore: activeFilters.score > 0 ? activeFilters.score : null,
-            sort
-          }
-        })
-      });
-    } finally {
-      clearTimeout(timeout);
-    }
-
-    if (!response.ok) throw new Error("AniList request failed: " + response.status);
-
-    const result = await response.json();
-    const pageData = result.data?.Page;
-    if (!pageData || !Array.isArray(pageData.media)) throw new Error("No anime data received.");
-
-    return { media: pageData.media, hasNext: Boolean(pageData.pageInfo?.hasNextPage) };
-  } catch (anilistError) {
-    console.warn(`AniList ${feed.name} unavailable; trying fallback API:`, anilistError);
-    try {
-      return await fetchJikanFallback(feed, page);
-    } catch (fallbackError) {
-      console.warn(`Fallback API ${feed.name} unavailable; using cached catalogue:`, fallbackError);
-      return { media: getFallbackMedia(feed), hasNext: false };
-    }
-  }
+  return { media: pageData.media, hasNext: Boolean(pageData.pageInfo?.hasNextPage) };
 }
 
 
@@ -365,26 +193,8 @@ async function loadFeed(feed, reset = false) {
   const myToken = feed.token;
   const page = feed.page + 1;
   const genre = activeGenre;
-  const filterKey = [
-    feed.name,
-    genre,
-    activeFilters.status,
-    activeFilters.format,
-    activeFilters.season,
-    activeFilters.year,
-    activeFilters.score,
-    activeFilters.sort
-  ].join(":");
-  const cacheKey = `aniverse-feed-v3:${filterKey}`;
-  const cacheable =
-    genre === "All" &&
-    page === 1 &&
-    activeFilters.status === "All" &&
-    activeFilters.format === "All" &&
-    activeFilters.season === "All" &&
-    activeFilters.year === "All" &&
-    activeFilters.score === 0 &&
-    activeFilters.sort === "feed";
+  const cacheKey = `aniverse-feed-v1:${feed.name}`;
+  const cacheable = genre === "All" && page === 1;
 
   feed.loading = true;
   feed.error = false;
@@ -401,13 +211,9 @@ async function loadFeed(feed, reset = false) {
     if (myToken !== feed.token) return; // a newer request replaced this one
 
     const known = new Set(feed.items.map(item => item.id));
-    data.media
-      .filter(media => activeFilters.year !== "older" ||
-        !media.startDate?.year ||
-        media.startDate.year <= 2019)
-      .forEach(media => {
+    data.media.forEach(media => {
       if (!known.has(media.id)) feed.items.push(normalize(media, feed));
-      });
+    });
 
     feed.page = page;
     feed.hasNext = data.hasNext;
@@ -481,61 +287,6 @@ window.addEventListener("watchlistchange", () => {
 // POSTERS + CARDS
 // ======================================
 
-async function hydratePosterCover(anime, poster) {
-  const cacheKey = `aniverse-cover-v1:${anime.id}:${anime.title}`;
-  let url = null;
-
-  try {
-    const cached = JSON.parse(localStorage.getItem(cacheKey) || "null");
-    if (cached?.url) url = cached.url;
-  } catch {
-    /* ignore bad cache */
-  }
-
-  if (!url) {
-    try {
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 8000);
-      let response;
-
-      try {
-        response = await fetch(
-          `https://api.jikan.moe/v4/anime?q=${encodeURIComponent(anime.title)}&limit=1&sfw=true`,
-          { headers: { "Accept": "application/json" }, signal: controller.signal }
-        );
-      } finally {
-        clearTimeout(timeout);
-      }
-
-      if (response.ok) {
-        const result = await response.json();
-        url = result.data?.[0]?.images?.jpg?.large_image_url ||
-          result.data?.[0]?.images?.jpg?.image_url || null;
-      }
-    } catch {
-      /* keep the fallback poster */
-    }
-  }
-
-  if (!url?.startsWith("https://")) return;
-
-  try {
-    localStorage.setItem(cacheKey, JSON.stringify({ url }));
-  } catch {
-    /* storage full or blocked: ignore */
-  }
-
-  const image = document.createElement("img");
-  image.src = url;
-  image.alt = anime.title + " anime poster";
-  image.loading = "lazy";
-  image.decoding = "async";
-  image.addEventListener("error", () => image.remove(), { once: true });
-
-  poster.querySelector(".poster-fallback")?.remove();
-  poster.prepend(image);
-}
-
 function createFallbackPoster(anime) {
   const fallback = document.createElement("div");
   fallback.className = "poster-fallback";
@@ -559,12 +310,10 @@ function createPoster(anime) {
     image.addEventListener("error", () => {
       image.remove();
       poster.prepend(createFallbackPoster(anime));
-      hydratePosterCover(anime, poster);
     });
     poster.appendChild(image);
   } else {
     poster.appendChild(createFallbackPoster(anime));
-    hydratePosterCover(anime, poster);
   }
 
   return poster;
@@ -743,23 +492,6 @@ function initFeeds() {
 
 const categoryList = $("#categoryList");
 
-function reloadFilteredFeeds() {
-  const parts = [];
-  if (activeGenre !== "All") parts.push(activeGenre);
-  if (activeFilters.status !== "All") parts.push(activeFilters.status.toLowerCase().replaceAll("_", " "));
-  if (activeFilters.format !== "All") parts.push(activeFilters.format);
-  if (activeFilters.season !== "All") parts.push(activeFilters.season.toLowerCase());
-  if (activeFilters.year !== "All") parts.push(activeFilters.year === "older" ? "2019 and earlier" : activeFilters.year);
-  if (activeFilters.score > 0) parts.push(`${(activeFilters.score / 10).toFixed(1)}+ rating`);
-
-  const note = $("#filterNote");
-  if (note) note.textContent = parts.length ? `Filters: ${parts.join(" · ")}` : "";
-
-  Object.values(FEEDS).forEach(feed => {
-    if (feed.started) loadFeed(feed, true);
-  });
-}
-
 if (categoryList) {
   categoryList.addEventListener("click", event => {
     const button = event.target.closest(".cat-btn");
@@ -771,51 +503,15 @@ if (categoryList) {
       b.classList.toggle("active", b === button)
     );
 
-    reloadFilteredFeeds();
+    const note = $("#filterNote");
+    if (note) note.textContent = activeGenre === "All" ? "" : `Showing: ${activeGenre}`;
+
+    // Reload every section that has already started
+    Object.values(FEEDS).forEach(feed => {
+      if (feed.started) loadFeed(feed, true);
+    });
   });
 }
-
-const filterIds = {
-  statusFilter: "status",
-  formatFilter: "format",
-  seasonFilter: "season",
-  yearFilter: "year",
-  scoreFilter: "score",
-  sortFilter: "sort"
-};
-
-Object.entries(filterIds).forEach(([id, key]) => {
-  const control = $("#" + id);
-  if (!control) return;
-
-  control.addEventListener("change", () => {
-    activeFilters[key] = key === "score"
-      ? Number(control.value)
-      : control.value;
-    reloadFilteredFeeds();
-  });
-});
-
-$("#resetFilters")?.addEventListener("click", () => {
-  activeGenre = "All";
-  activeFilters.status = "All";
-  activeFilters.format = "All";
-  activeFilters.season = "All";
-  activeFilters.year = "All";
-  activeFilters.score = 0;
-  activeFilters.sort = "feed";
-
-  document.querySelectorAll(".cat-btn").forEach(button =>
-    button.classList.toggle("active", button.dataset.genre === "All")
-  );
-  Object.entries(filterIds).forEach(([id, key]) => {
-    const control = $("#" + id);
-    if (!control) return;
-    control.value = key === "score" ? "0" : "All";
-  });
-  $("#sortFilter") && ($("#sortFilter").value = "feed");
-  reloadFilteredFeeds();
-});
 
 
 // ======================================

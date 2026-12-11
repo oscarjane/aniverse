@@ -1,7 +1,0 @@
-{
-  "name": "aniverse",
-  "private": true,
-  "scripts": {
-    "test": "node tests/site-check.js"
-  }
-}
