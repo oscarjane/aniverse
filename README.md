@@ -28,3 +28,12 @@ The optional Supabase analytics and admin features use the project URL and
 publishable keys already configured in `analytics.js` and the admin pages.
 Supabase must contain the matching analytics function, `contact_messages`
 table, and Row Level Security policies.
+
+Use `supabase-setup.sql` in the Supabase SQL Editor to create the tables,
+analytics function, and owner-only policies.
+
+## Tests
+
+```bash
+npm test
+```

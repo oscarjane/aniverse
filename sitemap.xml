@@ -14,7 +14,13 @@
   </url>
   <url>
     <loc>https://oscarjane.github.io/aniverse/contact.html</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://oscarjane.github.io/aniverse/profile.html</loc>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.4</priority>
   </url>
