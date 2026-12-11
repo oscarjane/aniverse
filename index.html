@@ -119,6 +119,74 @@
         <button type="button" class="cat-btn" data-genre="Sports">Sports</button>
         <button type="button" class="cat-btn" data-genre="Supernatural">Supernatural</button>
       </div>
+      <div class="anime-filters" id="animeFilters">
+        <label>
+          <span>Status</span>
+          <select id="statusFilter">
+            <option value="All">Any status</option>
+            <option value="RELEASING">Airing</option>
+            <option value="NOT_YET_RELEASED">Upcoming</option>
+            <option value="FINISHED">Finished</option>
+            <option value="CANCELLED">Cancelled</option>
+          </select>
+        </label>
+        <label>
+          <span>Format</span>
+          <select id="formatFilter">
+            <option value="All">Any format</option>
+            <option value="TV">TV</option>
+            <option value="MOVIE">Movie</option>
+            <option value="OVA">OVA</option>
+            <option value="ONA">ONA</option>
+            <option value="SPECIAL">Special</option>
+          </select>
+        </label>
+        <label>
+          <span>Season</span>
+          <select id="seasonFilter">
+            <option value="All">Any season</option>
+            <option value="WINTER">Winter</option>
+            <option value="SPRING">Spring</option>
+            <option value="SUMMER">Summer</option>
+            <option value="FALL">Fall</option>
+          </select>
+        </label>
+        <label>
+          <span>Year</span>
+          <select id="yearFilter">
+            <option value="All">Any year</option>
+            <option value="2026">2026</option>
+            <option value="2025">2025</option>
+            <option value="2024">2024</option>
+            <option value="2023">2023</option>
+            <option value="2022">2022</option>
+            <option value="2021">2021</option>
+            <option value="2020">2020</option>
+            <option value="older">2019 and earlier</option>
+          </select>
+        </label>
+        <label>
+          <span>Minimum score</span>
+          <select id="scoreFilter">
+            <option value="0">Any score</option>
+            <option value="60">6.0+</option>
+            <option value="70">7.0+</option>
+            <option value="80">8.0+</option>
+            <option value="90">9.0+</option>
+          </select>
+        </label>
+        <label>
+          <span>Sort by</span>
+          <select id="sortFilter">
+            <option value="feed">Recommended</option>
+            <option value="TRENDING_DESC">Trending</option>
+            <option value="POPULARITY_DESC">Most popular</option>
+            <option value="SCORE_DESC">Highest rated</option>
+            <option value="START_DATE_DESC">Newest</option>
+          </select>
+        </label>
+        <button type="button" class="reset-filters" id="resetFilters">Reset filters</button>
+      </div>
       <p class="filter-note" id="filterNote" aria-live="polite"></p>
     </section>
 

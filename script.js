@@ -12,6 +12,14 @@ const ALERT_CHECK_MINUTES = 10;
 const $ = (selector, root = document) => root.querySelector(selector);
 
 let activeGenre = "All";
+const activeFilters = {
+  status: "All",
+  format: "All",
+  season: "All",
+  year: "All",
+  score: 0,
+  sort: "feed"
+};
 
 const GRADIENTS = [
   ["#7f1d1d", "#111827"], ["#312e81", "#111827"], ["#166534", "#111827"],
@@ -25,11 +33,11 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
 // ======================================
 
 const FEEDS = {
-  trending: { sort: "TRENDING_DESC",   args: "",                                   perPage: 12 },
-  airing:   { sort: "POPULARITY_DESC", args: "status: RELEASING, format: TV",      perPage: 8,  showNext: true },
-  upcoming: { sort: "POPULARITY_DESC", args: "status: NOT_YET_RELEASED, format: TV", perPage: 8 },
-  popular:  { sort: "POPULARITY_DESC", args: "",                                   perPage: 12 },
-  toprated: { sort: "SCORE_DESC",      args: "popularity_greater: 50000",          perPage: 12 }
+  trending: { sort: "TRENDING_DESC", status: null, format: null, minPopularity: null, perPage: 12 },
+  airing:   { sort: "POPULARITY_DESC", status: "RELEASING", format: "TV", minPopularity: null, perPage: 8, showNext: true },
+  upcoming: { sort: "POPULARITY_DESC", status: "NOT_YET_RELEASED", format: "TV", minPopularity: null, perPage: 8 },
+  popular:  { sort: "POPULARITY_DESC", status: null, format: null, minPopularity: null, perPage: 12 },
+  toprated: { sort: "SCORE_DESC", status: null, format: null, minPopularity: 50000, perPage: 12 }
 };
 
 Object.entries(FEEDS).forEach(([name, feed]) => {
@@ -59,10 +67,30 @@ const MEDIA_FIELDS = `
 
 function buildQuery(feed) {
   return `
-    query ($page: Int, $genre: String) {
+    query (
+      $page: Int,
+      $genre: String,
+      $status: MediaStatus,
+      $format: MediaFormat,
+      $season: MediaSeason,
+      $seasonYear: Int,
+      $minScore: Int,
+      $sort: [MediaSort]
+    ) {
       Page(page: $page, perPage: ${feed.perPage}) {
         pageInfo { hasNextPage }
-        media(type: ANIME, isAdult: false, sort: [${feed.sort}], genre: $genre${feed.args ? ", " + feed.args : ""}) {
+        media(
+          type: ANIME,
+          isAdult: false,
+          sort: $sort,
+          genre: $genre,
+          status: $status,
+          format: $format,
+          season: $season,
+          seasonYear: $seasonYear,
+          averageScore_greater: $minScore
+          ${feed.minPopularity ? ", popularity_greater: " + feed.minPopularity : ""}
+        ) {
           ${MEDIA_FIELDS}
         }
       }
@@ -132,6 +160,7 @@ function normalize(media, feed) {
     soon,
     ongoing: media.status === "RELEASING",
     startText: soon ? formatStartDate(media.startDate) : null,
+    startYear: media.startDate?.year || null,
     next: feed.showNext && media.nextAiringEpisode ? media.nextAiringEpisode : null
   };
 }
@@ -155,12 +184,31 @@ function writeCached(key, data) {
 }
 
 async function fetchFeedPage(feed, page, genre) {
+  const status = activeFilters.status === "All"
+    ? feed.status
+    : activeFilters.status;
+  const format = activeFilters.format === "All"
+    ? feed.format
+    : activeFilters.format;
+  const season = activeFilters.season === "All" ? null : activeFilters.season;
+  const exactYear = /^\d+$/.test(activeFilters.year) ? Number(activeFilters.year) : null;
+  const sort = activeFilters.sort === "feed" ? [feed.sort] : [activeFilters.sort];
+
   const response = await fetch(API_URL, {
     method: "POST",
     headers: { "Content-Type": "application/json", "Accept": "application/json" },
     body: JSON.stringify({
       query: buildQuery(feed),
-      variables: { page, genre: genre === "All" ? null : genre }
+      variables: {
+        page,
+        genre: genre === "All" ? null : genre,
+        status: status || null,
+        format: format || null,
+        season,
+        seasonYear: exactYear,
+        minScore: activeFilters.score > 0 ? activeFilters.score : null,
+        sort
+      }
     })
   });
 
@@ -193,8 +241,26 @@ async function loadFeed(feed, reset = false) {
   const myToken = feed.token;
   const page = feed.page + 1;
   const genre = activeGenre;
-  const cacheKey = `aniverse-feed-v1:${feed.name}`;
-  const cacheable = genre === "All" && page === 1;
+  const filterKey = [
+    feed.name,
+    genre,
+    activeFilters.status,
+    activeFilters.format,
+    activeFilters.season,
+    activeFilters.year,
+    activeFilters.score,
+    activeFilters.sort
+  ].join(":");
+  const cacheKey = `aniverse-feed-v2:${filterKey}`;
+  const cacheable =
+    genre === "All" &&
+    page === 1 &&
+    activeFilters.status === "All" &&
+    activeFilters.format === "All" &&
+    activeFilters.season === "All" &&
+    activeFilters.year === "All" &&
+    activeFilters.score === 0 &&
+    activeFilters.sort === "feed";
 
   feed.loading = true;
   feed.error = false;
@@ -211,9 +277,13 @@ async function loadFeed(feed, reset = false) {
     if (myToken !== feed.token) return; // a newer request replaced this one
 
     const known = new Set(feed.items.map(item => item.id));
-    data.media.forEach(media => {
+    data.media
+      .filter(media => activeFilters.year !== "older" ||
+        !media.startDate?.year ||
+        media.startDate.year <= 2019)
+      .forEach(media => {
       if (!known.has(media.id)) feed.items.push(normalize(media, feed));
-    });
+      });
 
     feed.page = page;
     feed.hasNext = data.hasNext;
@@ -492,6 +562,23 @@ function initFeeds() {
 
 const categoryList = $("#categoryList");
 
+function reloadFilteredFeeds() {
+  const parts = [];
+  if (activeGenre !== "All") parts.push(activeGenre);
+  if (activeFilters.status !== "All") parts.push(activeFilters.status.toLowerCase().replaceAll("_", " "));
+  if (activeFilters.format !== "All") parts.push(activeFilters.format);
+  if (activeFilters.season !== "All") parts.push(activeFilters.season.toLowerCase());
+  if (activeFilters.year !== "All") parts.push(activeFilters.year === "older" ? "2019 and earlier" : activeFilters.year);
+  if (activeFilters.score > 0) parts.push(`${(activeFilters.score / 10).toFixed(1)}+ rating`);
+
+  const note = $("#filterNote");
+  if (note) note.textContent = parts.length ? `Filters: ${parts.join(" · ")}` : "";
+
+  Object.values(FEEDS).forEach(feed => {
+    if (feed.started) loadFeed(feed, true);
+  });
+}
+
 if (categoryList) {
   categoryList.addEventListener("click", event => {
     const button = event.target.closest(".cat-btn");
@@ -503,15 +590,51 @@ if (categoryList) {
       b.classList.toggle("active", b === button)
     );
 
-    const note = $("#filterNote");
-    if (note) note.textContent = activeGenre === "All" ? "" : `Showing: ${activeGenre}`;
-
-    // Reload every section that has already started
-    Object.values(FEEDS).forEach(feed => {
-      if (feed.started) loadFeed(feed, true);
-    });
+    reloadFilteredFeeds();
   });
 }
+
+const filterIds = {
+  statusFilter: "status",
+  formatFilter: "format",
+  seasonFilter: "season",
+  yearFilter: "year",
+  scoreFilter: "score",
+  sortFilter: "sort"
+};
+
+Object.entries(filterIds).forEach(([id, key]) => {
+  const control = $("#" + id);
+  if (!control) return;
+
+  control.addEventListener("change", () => {
+    activeFilters[key] = key === "score"
+      ? Number(control.value)
+      : control.value;
+    reloadFilteredFeeds();
+  });
+});
+
+$("#resetFilters")?.addEventListener("click", () => {
+  activeGenre = "All";
+  activeFilters.status = "All";
+  activeFilters.format = "All";
+  activeFilters.season = "All";
+  activeFilters.year = "All";
+  activeFilters.score = 0;
+  activeFilters.sort = "feed";
+
+  document.querySelectorAll(".cat-btn").forEach(button =>
+    button.classList.toggle("active", button.dataset.genre === "All")
+  );
+  Object.entries(filterIds).forEach(([id, key]) => {
+    const control = $("#" + id);
+    if (!control) return;
+    control.value = key === "score" ? "0" : "All";
+  });
+  $("#sortFilter") && ($("#sortFilter").value = "feed");
+  reloadFilteredFeeds();
+});
 
 
 // ======================================

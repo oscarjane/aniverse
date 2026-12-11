@@ -45,6 +45,22 @@ if (fs.readFileSync(path.join(root, "contact.html"), "utf8").includes("YOUR-EMAI
   fail("contact.html still contains a placeholder email");
 }
 
+const indexSource = fs.readFileSync(path.join(root, "index.html"), "utf8");
+for (const id of [
+  "categoryList",
+  "statusFilter",
+  "formatFilter",
+  "seasonFilter",
+  "yearFilter",
+  "scoreFilter",
+  "sortFilter",
+  "resetFilters"
+]) {
+  if (!indexSource.includes(`id="${id}"`)) {
+    fail(`index.html is missing filter control: ${id}`);
+  }
+}
+
 if (failures) {
   console.error(`\n${failures} site check(s) failed.`);
   process.exit(1);
