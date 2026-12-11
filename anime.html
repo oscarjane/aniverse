@@ -3,19 +3,674 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="robots" content="noindex">
-  <title>Opening anime details | AniVerse</title>
-  <script>
-    const destination = new URL("%20anime.html", window.location.href);
-    destination.search = window.location.search;
-    destination.hash = window.location.hash;
-    window.location.replace(destination.href);
-  </script>
+  <meta name="description" content="Discover anime details on AniVerse.">
+  <title>Anime Details | AniVerse</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Cinzel:wght@700&family=Dancing+Script:wght@700&family=Fredoka:wght@600&family=Orbitron:wght@700&family=Permanent+Marker&family=Rye&family=Special+Elite&family=UnifrakturCook:wght@700&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="additions.css">
+
+  <style>
+    .details-page {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 35px 20px 70px;
+      box-sizing: border-box;
+    }
+
+    .back-link {
+      display: inline-block;
+      margin-bottom: 25px;
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* POSTER / BANNER */
+    .details-layout {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      gap: 25px;
+    }
+
+    .details-poster {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      height: clamp(260px, 55vw, 560px);
+      object-fit: cover;
+      object-position: center;
+      border-radius: 14px;
+    }
+
+    /* Portrait cover (used when the anime has no wide banner): no stretching */
+    .details-poster.details-poster-cover {
+      width: auto;
+      max-width: min(320px, 100%);
+      height: auto;
+      aspect-ratio: 2 / 3;
+    }
+
+    .details-poster-fallback {
+      width: 100%;
+      min-height: 300px;
+      border-radius: 14px;
+      display: flex;
+      align-items: flex-end;
+      padding: 25px;
+      box-sizing: border-box;
+      font-weight: 800;
+      font-size: 1.8rem;
+      color: #fff;
+      background: linear-gradient(160deg, #312e81, #080811);
+    }
+
+    /* TRAILER */
+    .trailer-wrap {
+      width: 100%;
+      margin-top: 5px;
+    }
+
+    .trailer-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16/9;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #000;
+    }
+
+    .trailer-frame iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    /* ANIME INFORMATION */
+    .details-info {
+      width: 100%;
+      max-width: 850px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .details-info h1 {
+      margin-top: 10px;
+      font-size: clamp(28px, 5vw, 42px);
+    }
+
+    .details-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin: 18px 0;
+    }
+
+    .details-tag {
+      padding: 8px 12px;
+      border-radius: 20px;
+      background: rgba(128,128,128,.18);
+      font-size: 14px;
+    }
+
+    .details-save {
+      margin: 10px auto 25px;
+    }
+
+    .details-info h3 {
+      margin-top: 25px;
+    }
+
+    .details-info > p {
+      line-height: 1.8;
+    }
+
+    .details-synopsis {
+      max-width: 750px;
+      margin: 12px auto;
+      line-height: 1.9;
+      opacity: .9;
+      text-align: center;
+    }
+
+    .details-status {
+      margin-top: 25px;
+      opacity: .8;
+    }
+
+    .details-info > a {
+      display: inline-block;
+      margin-top: 10px;
+    }
+
+    /* WATCH LINKS */
+    .watch-box {
+      width: 100%;
+      margin-top: 30px;
+      padding: 20px;
+      border-radius: 14px;
+      background: rgba(128,128,128,.12);
+      box-sizing: border-box;
+    }
+
+    .watch-box h3 {
+      margin-top: 0;
+    }
+
+    .watch-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .watch-links a {
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: #7c5cff;
+      color: #fff;
+      text-decoration: none;
+      font-weight: 600;
+      transition: transform .2s;
+    }
+
+    .watch-links a:hover,
+    .watch-links a:focus-visible {
+      transform: translateY(-2px);
+      outline: none;
+    }
+
+    .watch-links a.alt {
+      background: transparent;
+      border: 1px solid rgba(255,255,255,.3);
+    }
+
+    .disclosure {
+      margin: 12px 0 0;
+      font-size: 13px;
+      opacity: .65;
+    }
+
+    @media(max-width: 650px) {
+      .details-page {
+        padding: 20px 14px 50px;
+      }
+
+      .details-poster {
+        height: 280px;
+      }
+
+      .details-poster-fallback {
+        min-height: 260px;
+      }
+    }
+  </style>
 </head>
+
 <body>
-  <p>Opening anime details…</p>
-  <noscript>
-    <p>Please enable JavaScript to view anime details.</p>
-  </noscript>
+  <main class="details-page">
+    <a class="back-link" href="index.html">← Back to AniVerse</a>
+
+    <div id="detailsContent">
+      <p>Loading anime details...</p>
+    </div>
+    <noscript><p>AniVerse needs JavaScript to show anime details. Please turn on JavaScript and refresh.</p></noscript>
+  </main>
+
+  <footer>
+    <a href="index.html" class="logo footer-logo">
+      <span class="logo-mark">🚀</span>
+      <span class="logo-text">ANI<span>VERSE</span></span>
+    </a>
+    <p class="footer-links"><a href="about.html">About</a> <a href="contact.html">Contact</a> <a href="privacy.html">Privacy Policy</a></p>
+    <p>Anime data from <a href="https://anilist.co" target="_blank" rel="noopener noreferrer">AniList</a>.</p>
+    <p>© 2026 AniVerse. All rights reserved.</p>
+  </footer>
+
+  <script src="watchlist.js"></script>
+  <script src="fonts.js"></script>
+
+  <script>
+    const API_URL = "https://graphql.anilist.co";
+    const params = new URLSearchParams(location.search);
+    const animeId = Number(params.get("id"));
+    const container = document.getElementById("detailsContent");
+
+    // ======================================
+    // YOUR AFFILIATE LINKS
+    // Key = AniList ID. Paste your own affiliate URL into "url".
+    // Entries with an empty url are skipped automatically.
+    // ======================================
+    const AFFILIATE_LINKS = {
+      21: [{ label: "Buy the One Piece manga", url: "" }],
+      1735: [{ label: "Buy the Naruto manga", url: "" }],
+      101922: [{ label: "Buy the Demon Slayer manga", url: "" }],
+      113415: [{ label: "Buy the Jujutsu Kaisen manga", url: "" }]
+    };
+
+    const STATUS_LABELS = {
+      FINISHED: "Completed",
+      RELEASING: "Airing",
+      NOT_YET_RELEASED: "Not yet released",
+      CANCELLED: "Cancelled",
+      HIATUS: "On hiatus"
+    };
+
+    const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+    const query = `
+      query ($id: Int) {
+        Media(id: $id, type: ANIME) {
+          title { english romaji }
+          description(asHtml: false)
+          averageScore
+          episodes
+          genres
+          seasonYear
+          status
+          startDate { year month day }
+          nextAiringEpisode { episode airingAt }
+          bannerImage
+          coverImage { extraLarge large }
+          trailer { id site }
+          externalLinks { site url type }
+          siteUrl
+        }
+      }
+    `;
+
+    // ---------- helpers ----------
+
+    // Only allow normal web links (blocks "javascript:" and other tricks)
+    function safeUrl(url) {
+      try {
+        const parsed = new URL(url);
+        return parsed.protocol === "https:" || parsed.protocol === "http:"
+          ? parsed.href
+          : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function formatStartDate(date) {
+      if (!date || !date.year) return "Start date TBA";
+      if (!date.month) return "Starts " + date.year;
+      const month = MONTHS[date.month - 1];
+      return date.day
+        ? "Starts " + month + " " + date.day + ", " + date.year
+        : "Starts " + month + " " + date.year;
+    }
+
+    function timeUntil(unixSeconds) {
+      const minutes = Math.floor((unixSeconds * 1000 - Date.now()) / 60000);
+      if (minutes <= 0) return "moments";
+
+      const days = Math.floor(minutes / 1440);
+      const hours = Math.floor((minutes % 1440) / 60);
+
+      if (days > 0) return days + "d " + hours + "h";
+      if (hours > 0) return hours + "h " + (minutes % 60) + "m";
+      return minutes + "m";
+    }
+
+    function cleanSynopsis(raw) {
+      if (!raw) return "Synopsis not available.";
+
+      const noSpoilers = raw.replace(/~!.*?!~/gs, "");
+      const withSpaces = noSpoilers.replace(/<br\s*\/?>/gi, " ");
+
+      const text = new DOMParser()
+        .parseFromString(withSpaces, "text/html")
+        .body.textContent;
+
+      return text.replace(/\s+/g, " ").trim() || "Synopsis not available.";
+    }
+
+    function makeHeading(text) {
+      const h = document.createElement("h3");
+      h.textContent = text;
+      return h;
+    }
+
+    // ---------- page parts ----------
+
+    function buildTrailer(trailer, title) {
+      if (
+        !trailer ||
+        trailer.site !== "youtube" ||
+        !/^[\w-]{11}$/.test(trailer.id)
+      ) {
+        return null;
+      }
+
+      const wrap = document.createElement("section");
+      wrap.className = "trailer-wrap";
+      wrap.appendChild(makeHeading("Official Trailer"));
+
+      const frame = document.createElement("div");
+      frame.className = "trailer-frame";
+
+      const iframe = document.createElement("iframe");
+
+      // To stop the trailer starting by itself, delete "autoplay=1&mute=1&" below
+      iframe.src =
+        "https://www.youtube-nocookie.com/embed/" +
+        trailer.id +
+        "?autoplay=1&mute=1&playsinline=1&rel=0";
+
+      iframe.title = title + " official trailer";
+      iframe.loading = "lazy";
+      iframe.allow = "autoplay; encrypted-media; gyroscope; picture-in-picture";
+      iframe.allowFullscreen = true;
+      iframe.referrerPolicy = "strict-origin-when-cross-origin";
+
+      frame.appendChild(iframe);
+      wrap.appendChild(frame);
+
+      return wrap;
+    }
+
+    function buildWatchBox(anime) {
+      const streaming = (anime.externalLinks || [])
+        .filter(l => l.type === "STREAMING")
+        .map(l => ({ site: l.site, href: safeUrl(l.url) }))
+        .filter(l => l.href)
+        .slice(0, 6);
+
+      const affiliates = (AFFILIATE_LINKS[animeId] || [])
+        .map(l => ({ label: l.label, href: safeUrl(l.url) }))
+        .filter(l => l.href);
+
+      if (!streaming.length && !affiliates.length) return null;
+
+      const box = document.createElement("section");
+      box.className = "watch-box";
+      box.appendChild(makeHeading("Where to watch / buy"));
+
+      const links = document.createElement("div");
+      links.className = "watch-links";
+
+      streaming.forEach(l => {
+        const a = document.createElement("a");
+        a.href = l.href;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.textContent = "Watch on " + l.site;
+        links.appendChild(a);
+      });
+
+      affiliates.forEach(l => {
+        const a = document.createElement("a");
+        a.className = "alt";
+        a.href = l.href;
+        a.target = "_blank";
+        a.rel = "sponsored noopener noreferrer";
+        a.textContent = l.label;
+        links.appendChild(a);
+      });
+
+      box.appendChild(links);
+
+      if (affiliates.length > 0) {
+        const note = document.createElement("p");
+        note.className = "disclosure";
+        note.textContent =
+          "Some links are affiliate links. We may earn a commission at no extra cost to you.";
+        box.appendChild(note);
+      }
+
+      return box;
+    }
+
+    function buildPoster(anime, title) {
+      const banner = safeUrl(anime.bannerImage);
+      const extraLarge = safeUrl(anime.coverImage?.extraLarge);
+      const large = safeUrl(anime.coverImage?.large);
+
+      // Try the wide banner first, then the portrait covers
+      const candidates = [...new Set([banner, extraLarge, large].filter(Boolean))];
+
+      const fallback = () => {
+        const div = document.createElement("div");
+        div.className = "details-poster-fallback";
+        div.textContent = title;
+        div.setAttribute("role", "img");
+        div.setAttribute("aria-label", title + " poster unavailable");
+        return div;
+      };
+
+      if (!candidates.length) return fallback();
+
+      const image = document.createElement("img");
+      image.className = banner
+        ? "details-poster"
+        : "details-poster details-poster-cover";
+      image.alt = title + " poster";
+      image.loading = "eager";
+      image.fetchPriority = "high";
+      image.decoding = "async";
+      image.referrerPolicy = "no-referrer";
+
+      let candidateIndex = 0;
+
+      const tryNextCandidate = () => {
+        candidateIndex += 1;
+
+        if (candidateIndex >= candidates.length) {
+          image.replaceWith(fallback());
+          return;
+        }
+
+        const next = candidates[candidateIndex];
+        image.src = next;
+        image.className = next === banner
+          ? "details-poster"
+          : "details-poster details-poster-cover";
+      };
+
+      image.addEventListener("error", tryNextCandidate);
+      image.src = candidates[candidateIndex];
+
+      return image;
+    }
+
+    function buildSaveButton() {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "details-save";
+
+      const paint = () => {
+        const saved = AniVerseWatchlist.has(animeId);
+
+        button.classList.toggle("saved", saved);
+        button.setAttribute("aria-pressed", String(saved));
+
+        button.textContent = saved
+          ? "♥ In your watchlist"
+          : "♡ Add to watchlist";
+      };
+
+      button.addEventListener("click", () => {
+        AniVerseWatchlist.toggle(animeId);
+        paint();
+      });
+
+      window.addEventListener("watchlistchange", paint);
+
+      paint();
+      return button;
+    }
+
+    // ---------- load ----------
+
+    async function loadDetails() {
+      if (!Number.isInteger(animeId) || animeId <= 0) {
+        container.textContent =
+          "Anime not found. Return to the catalogue and select an anime.";
+        return;
+      }
+
+      try {
+        const response = await fetch(API_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+          },
+          body: JSON.stringify({
+            query,
+            variables: { id: animeId }
+          })
+        });
+
+        if (!response.ok) {
+          throw new Error("Unable to load anime.");
+        }
+
+        const result = await response.json();
+        const anime = result.data?.Media;
+
+        if (!anime) {
+          throw new Error("Anime not found.");
+        }
+
+        const title =
+          anime.title?.english ||
+          anime.title?.romaji ||
+          "Untitled";
+
+        const rating = anime.averageScore
+          ? (anime.averageScore / 10).toFixed(1) + "/10"
+          : "Not rated";
+
+        container.replaceChildren();
+
+        const layout = document.createElement("section");
+        layout.className = "details-layout";
+
+        // 1. POSTER / BANNER
+        layout.appendChild(buildPoster(anime, title));
+
+        // 2. TRAILER DIRECTLY UNDER IT
+        const trailer = buildTrailer(anime.trailer, title);
+
+        if (trailer) {
+          layout.appendChild(trailer);
+        }
+
+        // 3. ANIME INFORMATION
+        const info = document.createElement("div");
+        info.className = "details-info";
+
+        const heading = document.createElement("h1");
+        heading.textContent = title;
+        if (typeof AniVerseFonts !== "undefined") AniVerseFonts.apply(heading, title, anime.genres);
+
+        const meta = document.createElement("div");
+        meta.className = "details-meta";
+
+        const tags = ["★ " + rating];
+
+        if (anime.status === "NOT_YET_RELEASED") {
+          tags.push(formatStartDate(anime.startDate));
+        } else {
+          tags.push(
+            anime.episodes
+              ? anime.episodes + " episodes"
+              : anime.status === "RELEASING"
+                ? "Ongoing"
+                : "Episodes unknown"
+          );
+          tags.push(anime.seasonYear || "Year unknown");
+        }
+
+        if (anime.status === "RELEASING" && anime.nextAiringEpisode) {
+          tags.push(
+            "Ep " + anime.nextAiringEpisode.episode +
+            " airs in " + timeUntil(anime.nextAiringEpisode.airingAt)
+          );
+        }
+
+        tags.forEach(value => {
+          const tag = document.createElement("span");
+          tag.className = "details-tag";
+          tag.textContent = value;
+          meta.appendChild(tag);
+        });
+
+        const genres = document.createElement("p");
+        genres.textContent = anime.genres?.length
+          ? anime.genres.join(" • ")
+          : "Not available";
+
+        const synopsisText = cleanSynopsis(anime.description);
+
+        const synopsis = document.createElement("p");
+        synopsis.className = "details-synopsis";
+        synopsis.textContent = synopsisText;
+
+        const status = document.createElement("p");
+        status.className = "details-status";
+        status.textContent =
+          "Status: " + (STATUS_LABELS[anime.status] || "Unknown");
+
+        info.append(
+          heading,
+          meta,
+          buildSaveButton(),
+          makeHeading("Genres"),
+          genres,
+          makeHeading("Synopsis"),
+          synopsis,
+          status
+        );
+
+        const sourceUrl = safeUrl(anime.siteUrl);
+
+        if (sourceUrl) {
+          const sourceLink = document.createElement("a");
+          sourceLink.href = sourceUrl;
+          sourceLink.target = "_blank";
+          sourceLink.rel = "noopener noreferrer";
+          sourceLink.textContent = "View on AniList ↗";
+          info.appendChild(sourceLink);
+        }
+
+        const watchBox = buildWatchBox(anime);
+
+        if (watchBox) {
+          info.appendChild(watchBox);
+        }
+
+        layout.appendChild(info);
+        container.appendChild(layout);
+
+        document.title = title + " | AniVerse";
+
+        const metaDescription = document.querySelector('meta[name="description"]');
+        if (metaDescription && synopsisText !== "Synopsis not available.") {
+          metaDescription.content =
+            synopsisText.length > 155
+              ? synopsisText.slice(0, 152).trim() + "..."
+              : synopsisText;
+        }
+
+      } catch (error) {
+        container.textContent =
+          "We couldn't load this anime. Please try again later.";
+
+        console.error(error);
+      }
+    }
+
+    loadDetails();
+  </script>
 </body>
 </html>
