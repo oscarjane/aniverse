@@ -1,0 +1,118 @@
+/* ==================================
+   ANIVERSE CHRISTMAS THEME 2026
+   Turns itself on from 1 December to 6 January (see christmas.js).
+   Every rule starts with "html.christmas", so outside the season nothing changes.
+   Load AFTER additions.css.
+   ================================== */
+
+html.christmas {
+  --christmas-red: #c62828;
+  --christmas-green: #087443;
+  --christmas-gold: #e8bd58;
+  --christmas-white: #fffafa;
+}
+
+/* Festive glow (the original purple glow is kept as the third layer) */
+html.christmas body {
+  background-image:
+    radial-gradient(circle at 10% 10%, rgba(198, 40, 40, 0.08), transparent 25%),
+    radial-gradient(circle at 90% 20%, rgba(8, 116, 67, 0.09), transparent 25%),
+    radial-gradient(circle at 85% 12%, rgba(168, 85, 247, 0.12), transparent 28rem);
+}
+
+/* Gold glow on buttons */
+html.christmas button:not(:disabled):hover,
+html.christmas .btn:hover,
+html.christmas .main-btn:hover {
+  box-shadow: 0 0 14px rgba(232, 189, 88, 0.3);
+}
+
+/* Gold border on the poster when you hover a card (the border lives on .poster) */
+@media (hover: hover) {
+  html.christmas .card-wrap:hover .poster,
+  html.christmas .anime-card:hover .poster {
+    border-color: var(--christmas-gold);
+  }
+}
+
+/* Christmas scrollbar */
+html.christmas ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+html.christmas ::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+html.christmas ::-webkit-scrollbar-thumb {
+  background: linear-gradient(var(--christmas-red), var(--christmas-green));
+  border-radius: 20px;
+}
+
+/* ---------- Falling snow (flakes are created by christmas.js) ---------- */
+.christmas-snow {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 900;              /* above the page, below the search window */
+  overflow: hidden;
+}
+
+.snowflake {
+  position: absolute;
+  top: 0;
+  left: var(--x);
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: #fff;
+  opacity: var(--alpha);
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.6);
+  animation: christmas-fall var(--dur) linear var(--delay) infinite;
+  will-change: transform;
+}
+
+.christmas-snow.paused .snowflake {
+  animation-play-state: paused;
+}
+
+@keyframes christmas-fall {
+  from { transform: translate3d(0, -10vh, 0); }
+  to   { transform: translate3d(var(--drift), 110vh, 0); }
+}
+
+/* Snow on/off button (people must be able to stop moving effects) */
+.snow-toggle {
+  position: fixed;
+  left: 14px;
+  bottom: 14px;
+  z-index: 950;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 50%;
+  background: rgba(16, 14, 26, 0.85);
+  color: #fff;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.snow-toggle[aria-pressed="false"] {
+  opacity: 0.6;
+}
+
+.snow-toggle:focus-visible {
+  outline: 3px solid var(--christmas-gold);
+  outline-offset: 3px;
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .christmas-snow,
+  .snow-toggle {
+    display: none;
+  }
+}

@@ -39,6 +39,7 @@
 
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="additions.css">
+  <link rel="stylesheet" href="christmas.css">
   <style>
     .article-page{max-width:780px;margin:0 auto;padding:40px 20px 70px;line-height:1.8}
     .article-page h1{font-size:clamp(28px,5vw,42px);line-height:1.2;margin:10px 0 10px}
@@ -73,7 +74,15 @@
     <a href="index.html" class="logo" aria-label="AniVerse home"><span class="logo-mark">🚀</span><span class="logo-text">ANI<span>VERSE</span></span></a>
     <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="main-nav">☰</button>
     <nav id="main-nav" aria-label="Main navigation">
-      <a href="index.html">Home</a><a href="community.html">Community</a><a href="deathbattle.html">Death Battle</a><a href="rankings.html">Rankings</a><a href="editors.html">Editors</a><a href="premium.html">Premium</a><a href="profile.html">Profile</a>
+      <a href="index.html">Home</a>
+      <a href="index.html#trending">Trending</a>
+      <a href="rankings.html">Rankings</a>
+      <a href="community.html">Community</a>
+      <a href="deathbattle.html">Death Battle</a>
+      <a href="editors.html">Editors</a>
+      <a href="premium.html">Premium</a>
+      <a href="watchlist.html">Watchlist ♥</a>
+      <a href="profile.html">Profile</a>
     </nav>
     <a href="index.html" class="search-btn">Explore Anime</a>
   </header>
@@ -325,5 +334,7 @@
       document.addEventListener("keydown", e => { if (e.key === "Escape") closeMenu(); });
     }
   </script>
+<script src="analytics.js" defer></script>
+<script src="christmas.js" defer></script>
 </body>
 </html>

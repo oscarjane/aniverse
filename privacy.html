@@ -7,6 +7,7 @@
   <title>Privacy Policy | AniVerse</title>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="additions.css">
+  <link rel="stylesheet" href="christmas.css">
 </head>
 <body>
   <main class="legal-page">
@@ -24,6 +25,7 @@
       <li>your <strong>watching progress</strong> (status and episodes watched),</li>
       <li>your <strong>display name</strong> on the Profile page, and</li>
       <li>any <strong>community posts</strong> you write on the Community page (demo mode: they stay on your device only), and</li>
+      <li>whether you switched the festive <strong>snow</strong> on or off,</li>
       <li>a temporary <strong>cache</strong> of anime information so pages load faster.</li>
     </ul>
     <p>This data stays on your device. We do not receive it or store it on our servers. You can delete it at any time by clearing your browser's site data.</p>
@@ -33,6 +35,7 @@
       <li><strong>AniList.</strong> Anime titles, covers, ratings, and descriptions are loaded from the AniList API. When your browser requests this data, AniList can see technical information such as your IP address and browser type. See AniList's own terms and privacy policy.</li>
       <li><strong>YouTube.</strong> Some pages embed official trailers using YouTube's privacy-enhanced mode. YouTube may collect information or set cookies once you play a video, under Google's privacy policy.</li>
       <li><strong>Google Fonts.</strong> Title fonts are loaded from Google Fonts. When your browser loads them, Google can see technical information such as your IP address.</li>
+      <li><strong>Supabase.</strong> Our database provider stores the page-view counts described below. When your browser sends a page view, Supabase can see technical information such as your IP address, as with any website request.</li>
       <li><strong>Hosting provider.</strong> Our host may keep standard server logs (such as IP address and pages requested) for security and performance.</li>
     </ul>
 
@@ -43,7 +46,7 @@
     <p>Some links on AniVerse are affiliate links. If you click one and make a purchase or sign up, we may earn a commission at no extra cost to you. These links are marked on the pages where they appear.</p>
 
     <h2>5. Analytics</h2>
-    <p>We may use website analytics to understand how many people visit AniVerse and which pages are popular. Analytics data is used in aggregate to improve the site.</p>
+    <p>We count page views with our own simple analytics. For each page view we store the page address (for anime pages, only the anime number), the website you came from (domain name only), the type of device (phone, tablet or computer) and the time. We do not use cookies for this, we do not store your IP address in this analytics data, and nothing identifies you personally. We do not count visits from browsers that send a Do Not Track or Global Privacy Control signal. The counts are used in aggregate to see which pages are popular and to improve the site.</p>
 
     <h2>6. Information you send us</h2>
     <p>If you contact us, we receive the details you choose to send, such as your name, email address, and message. We use them only to reply and do not sell them.</p>
@@ -75,5 +78,7 @@
     <p>© 2026 AniVerse. All rights reserved.</p>
   </footer>
 
+<script src="analytics.js" defer></script>
+<script src="christmas.js" defer></script>
 </body>
 </html>
