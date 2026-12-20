@@ -7,6 +7,7 @@
 const API_URL = "https://graphql.anilist.co";
 const CACHE_HOURS = 1;
 const SEEN_KEY = "aniverseSeenEpisodes";
+const SNOW_KEY = "aniverseSnowEnabled";
 const ALERT_CHECK_MINUTES = 10;
 
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -860,9 +861,92 @@ async function loadHeroImage() {
 
 
 // ======================================
+// CHRISTMAS THEME (styled by christmas.css)
+// ======================================
+
+function isChristmasSeason(date = new Date()) {
+  const month = date.getMonth();
+  const day = date.getDate();
+  return (month === 11 && day >= 1) || (month === 0 && day <= 6);
+}
+
+function initChristmasTheme() {
+  if (!isChristmasSeason()) return;
+
+  document.documentElement.classList.add("christmas");
+
+  let snowEnabled = true;
+  try {
+    const savedPreference = localStorage.getItem(SNOW_KEY);
+    if (savedPreference !== null) snowEnabled = savedPreference === "true";
+  } catch {
+    // Keep the seasonal default when local storage is unavailable.
+  }
+
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const snow = document.createElement("div");
+  snow.className = "christmas-snow";
+  snow.setAttribute("aria-hidden", "true");
+
+  let flakesCreated = false;
+  const createSnowflakes = () => {
+    if (flakesCreated) return;
+    flakesCreated = true;
+
+    const count = window.matchMedia("(max-width: 600px)").matches ? 12 : 24;
+    for (let i = 0; i < count; i++) {
+      const flake = document.createElement("span");
+      flake.className = "snowflake";
+      flake.style.setProperty("--x", `${Math.random() * 100}%`);
+      flake.style.setProperty("--size", `${2 + Math.random() * 3}px`);
+      flake.style.setProperty("--alpha", `${0.35 + Math.random() * 0.55}`);
+      flake.style.setProperty("--dur", `${8 + Math.random() * 12}s`);
+      flake.style.setProperty("--delay", `${-Math.random() * 20}s`);
+      flake.style.setProperty("--drift", `${-40 + Math.random() * 80}px`);
+      snow.appendChild(flake);
+    }
+  };
+
+  const toggle = document.createElement("button");
+  toggle.type = "button";
+  toggle.className = "snow-toggle";
+  toggle.textContent = "❄";
+
+  const applySnowPreference = () => {
+    const motionReduced = reducedMotion.matches;
+    if (!motionReduced && snowEnabled) createSnowflakes();
+    snow.hidden = motionReduced || !snowEnabled;
+    toggle.hidden = motionReduced;
+    toggle.setAttribute("aria-pressed", String(snowEnabled));
+    toggle.setAttribute("aria-label", snowEnabled ? "Turn snowfall off" : "Turn snowfall on");
+    toggle.title = snowEnabled ? "Turn snowfall off" : "Turn snowfall on";
+  };
+
+  toggle.addEventListener("click", () => {
+    snowEnabled = !snowEnabled;
+    try {
+      localStorage.setItem(SNOW_KEY, String(snowEnabled));
+    } catch {
+      // The preference still applies for this page view.
+    }
+    applySnowPreference();
+  });
+
+  if (typeof reducedMotion.addEventListener === "function") {
+    reducedMotion.addEventListener("change", applySnowPreference);
+  } else {
+    reducedMotion.addListener(applySnowPreference);
+  }
+  document.body.append(snow, toggle);
+  applySnowPreference();
+}
+
+
+// ======================================
 // START
 // ======================================
 
+initChristmasTheme();
 initFeeds();
 loadHeroImage();
 
