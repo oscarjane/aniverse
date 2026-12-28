@@ -735,9 +735,58 @@
     });
   }
 
-  function initNavActive() {
-    const path = location.pathname.split('/').pop() || 'index.html';
+  
+function initNavActive() {
+  const path = location.pathname.split('/').pop() || 'index.html';
 
-    $$('.mobile-bottom-nav a').forEach(a => {
-      if (a.getAttribute('href') === path) {
+  $$('.mobile-bottom-nav a').forEach(a => {
+    if (a.getAttribute('href') === path) {
+      a.classList.add('active');
+      a.setAttribute('aria-current', 'page');
+    } else {
+      a.classList.remove('active');
+      a.removeAttribute('aria-current');
+    }
+  });
+}
+
+// ======================================
+// INITIALIZE ANIVERSE
+// ======================================
+
+function init() {
+  buildGenres();
+
+  initSearch();
+  initMobileMenu();
+  initFilters();
+  initHeaderActions();
+  initBackTop();
+  initNavActive();
+
+  loadFeed('trending');
+  loadFeed('airing');
+  loadFeed('popular');
+  loadFeed('toprated');
+  loadFeed('upcoming');
+
+  setSpotlight();
+  loadRecentlyUpdated();
+
+  const currentSeason = seasonFor(new Date());
+  loadFeed('seasonal', currentSeason);
+}
+
+// ======================================
+// START APPLICATION
+// ======================================
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}
+
+})();
+
  
