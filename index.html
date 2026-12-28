@@ -1,40 +1,617 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#080711"><meta name="description" content="Discover trending anime, new episodes, ratings and recommendations on AniVerse.">
-  <meta name="robots" content="index,follow"><link rel="canonical" href="https://oscarjane.github.io/aniverse/">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
   <title>AniVerse — Discover Your Next Anime</title>
-  <link rel="icon" href="favicon.ico"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="additions.css"><link rel="stylesheet" href="christmas.css">
+
+  <meta
+    name="description"
+    content="Explore trending anime, release schedules, genres, and build your personal watchlist on AniVerse."
+  />
+
+  <meta name="theme-color" content="#080711" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="style.css" />
 </head>
+
 <body>
-<header class="navbar">
-  <a class="brand" href="index.html" aria-label="AniVerse home"><span class="brand-mark" aria-hidden="true">🚀</span><span>AniVerse</span></a>
-  <nav id="main-nav" aria-label="Main navigation"><a class="active" href="index.html">Home</a><a href="#trending">Trending</a><a href="#top-rated">Rankings</a><a href="community.html">Community</a><a href="death-battle.html">Death Battle</a><a href="editors.html">Editors</a><a href="premium.html">Premium</a><a href="watchlist.html">Watchlist</a><a href="profile.html">Profile</a></nav>
-  <div class="nav-actions"><button class="search-btn" type="button">⌕ Search</button><button id="headerFilters" class="icon-btn" type="button" aria-label="Open advanced filters" title="Advanced filters">⚙</button><button id="notificationsButton" class="icon-btn" type="button" aria-label="Notifications" title="Notifications">♧</button><a class="icon-btn profile-shortcut" href="profile.html" aria-label="User profile" title="Profile">◉</a><button class="menu-btn" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button></div>
-</header>
-<div id="alertBar" class="alert-bar" hidden></div>
-<main class="site-shell">
-  <section id="spotlight" class="spotlight" aria-label="AniVerse Spotlight"><div id="spotlightSlides"><div class="spotlight-slide"><div class="spotlight-copy"><p class="spotlight-eyebrow">ANIVERSE SPOTLIGHT</p><h1>Discover your next anime</h1><p class="spotlight-description">Explore trending series, new releases and stories worth watching.</p></div></div></div><div id="spotlightDots" class="spotlight-dots"></div></section>
-  <section class="section" id="categories"><div class="section-heading"><div><h2>Explore Genres</h2><p>Find your next favourite story.</p></div></div><div id="genreGrid" class="genre-grid"></div></section>
-  <section class="section" id="trending"><div class="section-heading"><div><h2>Trending Anime</h2><p>What the anime community is watching.</p></div><a class="section-link" href="#categories">Explore genres →</a></div><div id="trendingGrid" class="anime-grid"><p class="section-message">Loading trending anime…</p></div></section>
-  <section class="section" id="recently-updated"><div class="section-heading"><div><h2>Recently Updated</h2><p>Recent episode schedules supplied by AniList.</p></div></div><div id="recentlyUpdatedGrid" class="anime-grid"><p class="section-message">Checking recent episodes…</p></div></section>
-  <section class="section" id="airing"><div class="section-heading"><div><h2>Currently Airing</h2><p>Anime currently releasing episodes.</p></div></div><div id="airingGrid" class="anime-grid"><p class="section-message">Loading…</p></div></section>
-  <section class="section" id="popular"><div class="section-heading"><div><h2>Popular Anime</h2><p>Popular series across AniList.</p></div></div><div id="popularGrid" class="anime-grid"><p class="section-message">Loading…</p></div></section>
-  <section class="section" id="top-rated"><div class="section-heading"><div><h2>Top Rated</h2><p>Highest-rated anime in the catalogue.</p></div></div><div id="topratedGrid" class="anime-grid"><p class="section-message">Loading…</p></div></section>
-  <section class="section" id="upcoming"><div class="section-heading"><div><h2>Coming Soon</h2><p>Upcoming anime to look forward to.</p></div></div><div id="upcomingGrid" class="anime-grid"><p class="section-message">Loading…</p></div></section>
-  <section class="section" id="seasonal"><div class="section-heading"><div><h2>This Season</h2><p>Anime from the current release season.</p></div></div><div id="seasonalGrid" class="anime-grid"><p class="section-message">Loading…</p></div></section>
-  <section class="section" id="catalogue-filters"><div class="section-heading"><div><h2>Browse Anime</h2><p>Filter the homepage catalogue.</p></div><button id="filterToggle" class="secondary-btn" type="button" aria-expanded="false">Advanced filters</button></div>
-    <div class="category-list"><button class="category-btn active" data-genre="All" type="button">All</button><button class="category-btn" data-genre="Action" type="button">Action</button><button class="category-btn" data-genre="Adventure" type="button">Adventure</button><button class="category-btn" data-genre="Comedy" type="button">Comedy</button><button class="category-btn" data-genre="Drama" type="button">Drama</button><button class="category-btn" data-genre="Fantasy" type="button">Fantasy</button><button class="category-btn" data-genre="Horror" type="button">Horror</button><button class="category-btn" data-genre="Mystery" type="button">Mystery</button><button class="category-btn" data-genre="Psychological" type="button">Psychological</button><button class="category-btn" data-genre="Romance" type="button">Romance</button><button class="category-btn" data-genre="Sci-Fi" type="button">Sci-Fi</button><button class="category-btn" data-genre="Slice of Life" type="button">Slice of Life</button><button class="category-btn" data-genre="Sports" type="button">Sports</button><button class="category-btn" data-genre="Supernatural" type="button">Supernatural</button></div>
-    <div id="advancedFilters" class="advanced-filter" hidden><div class="filter-row"><select id="genreFilter" aria-label="Genre"><option value="">Any genre</option><option>Action</option><option>Adventure</option><option>Comedy</option><option>Drama</option><option>Fantasy</option><option>Horror</option><option>Mystery</option><option>Music</option><option>Psychological</option><option>Romance</option><option value="Sci-Fi">Science Fiction</option><option>Slice of Life</option><option>Sports</option><option>Thriller</option><option>Mecha</option><option>Mahou Shoujo</option></select><select id="yearFilter" aria-label="Year"><option value="">Any year</option><option>2026</option><option>2025</option><option>2024</option><option>2023</option><option>2022</option><option>2021</option></select></div><div class="filter-actions"><button id="applyFilters" class="primary-btn" type="button">Apply</button><button id="clearFilters" class="secondary-btn" type="button">Clear</button></div></div>
-  </section>
-</main>
-<footer class="site-footer"><div class="site-shell"><div class="footer-grid"><div><a class="brand" href="index.html"><span class="brand-mark">🚀</span><span>AniVerse</span></a><p>Discover anime, explore new worlds and build your watchlist.</p></div><div><h4>Anime</h4><a href="#trending">Trending</a><a href="#popular">Popular</a><a href="#recently-updated">Recently Updated</a><a href="#categories">Genres</a></div><div><h4>Community</h4><a href="community.html">Community</a><a href="watchlist.html">Watchlist</a><a href="profile.html">My Profile</a><a href="contact.html">Contact</a></div><div><h4>Information</h4><a href="guide.html">Guide</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="copyright.html">Copyright</a></div></div><div class="footer-bottom">© <span id="yearNow">2026</span> AniVerse. Anime data and schedules are provided by AniList. AniVerse is an independent discovery platform and is not affiliated with anime studios or streaming services.</div></div></footer>
-<nav class="mobile-bottom-nav" aria-label="Mobile navigation"><a class="active" href="index.html"><span>⌂</span><span>Home</span></a><a href="#categories"><span>▤</span><span>Catalogue</span></a><a href="watchlist.html"><span>♡</span><span>Watchlist</span></a><a href="#recently-updated"><span>▦</span><span>Calendar</span></a><a href="community.html"><span>♧</span><span>Community</span></a></nav>
-<button id="backToTop" class="back-to-top" type="button" aria-label="Back to top" hidden>↑</button>
-<div id="searchModal" class="search-modal" hidden><div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="searchHeading"><div class="search-panel-top"><h2 id="searchHeading">Search AniVerse</h2><button id="searchClose" class="icon-btn" type="button" aria-label="Close search">✕</button></div><input id="searchInput" type="search" placeholder="Search anime titles…" autocomplete="off"><div id="searchResults" class="search-results"></div></div></div>
-<p id="statusMessage" role="status" aria-live="polite"></p>
-<script src="watchlist.js" defer></script><script src="analytics.js" defer></script><script src="christmas.js" defer></script><script src="app.js" defer></script>
-</body></html>
+
+  <div id="statusMessage" role="status" aria-live="polite"></div>
+
+  <!-- STICKY HEADER -->
+  <header class="navbar">
+
+    <a href="index.html" class="brand" aria-label="AniVerse Home">
+      <span class="brand-mark" aria-hidden="true">🚀</span>
+      <span>AniVerse</span>
+    </a>
+
+    <nav id="main-nav" aria-label="Primary Navigation">
+      <a href="index.html" class="active">Home</a>
+      <a href="#trending">Trending</a>
+      <a href="leaderboard.html">Rankings</a>
+      <a href="community.html">Community</a>
+      <a href="watchlist.html">Watchlist</a>
+      <a href="profile.html">Profile</a>
+    </nav>
+
+    <div class="nav-actions">
+
+      <button
+        type="button"
+        class="search-btn"
+        aria-label="Search anime"
+      >
+        <span aria-hidden="true">⌕</span>
+        <span class="search-label">Search</span>
+      </button>
+
+      <button
+        type="button"
+        id="headerFilters"
+        class="icon-btn"
+        aria-label="Filter catalogue"
+        title="Filters"
+      >⚙</button>
+
+      <button
+        type="button"
+        id="notificationsButton"
+        class="icon-btn"
+        aria-label="Notifications"
+        title="Notifications"
+      >🔔</button>
+
+      <a
+        href="profile.html"
+        class="icon-btn"
+        aria-label="User Profile"
+        title="Profile"
+      >◉</a>
+
+      <button
+        type="button"
+        class="menu-btn"
+        aria-label="Toggle Menu"
+        aria-expanded="false"
+      >☰</button>
+
+    </div>
+  </header>
+
+
+  <main class="site-shell">
+
+    <!-- ANIVERSE SPOTLIGHT -->
+    <section
+      id="spotlight"
+      class="spotlight"
+      aria-label="Featured Anime Spotlight"
+    >
+
+      <div id="spotlightSlides">
+
+        <article class="spotlight-slide">
+
+          <div class="spotlight-copy">
+
+            <p class="spotlight-eyebrow">
+              ANIVERSE SPOTLIGHT
+            </p>
+
+            <h1>Discover your next anime</h1>
+
+            <p class="spotlight-description">
+              Explore trending series, new releases and stories worth watching.
+            </p>
+
+          </div>
+
+        </article>
+
+      </div>
+
+      <button
+        type="button"
+        id="spotlightPrev"
+        class="spotlight-arrow prev"
+        aria-label="Previous slide"
+      >‹</button>
+
+      <button
+        type="button"
+        id="spotlightNext"
+        class="spotlight-arrow next"
+        aria-label="Next slide"
+      >›</button>
+
+      <div
+        id="spotlightDots"
+        class="spotlight-dots"
+        role="tablist"
+        aria-label="Spotlight slides"
+      ></div>
+
+    </section>
+
+
+    <!-- TRENDING ANIME -->
+    <section id="trending" class="section">
+
+      <div class="section-heading">
+
+        <div>
+          <h2>Trending Anime</h2>
+          <p>What the anime community is watching.</p>
+        </div>
+
+        <a href="#genres" class="section-link">
+          Explore genres →
+        </a>
+
+      </div>
+
+      <div id="trendingGrid" class="anime-grid">
+        <p class="section-message">
+          Loading trending anime…
+        </p>
+      </div>
+
+    </section>
+
+
+    <!-- RECENTLY UPDATED -->
+    <section id="recently-updated" class="section">
+
+      <div class="section-heading">
+
+        <div>
+          <h2>Recently Updated</h2>
+          <p>Recent episode schedules supplied by AniList.</p>
+        </div>
+
+        <a href="calendar.html" class="section-link">
+          Schedule →
+        </a>
+
+      </div>
+
+      <div id="recentlyUpdatedGrid" class="anime-grid">
+        <p class="section-message">
+          Checking recent episodes…
+        </p>
+      </div>
+
+    </section>
+
+
+    <!-- EXPLORE GENRES -->
+    <section id="genres" class="section">
+
+      <div class="section-heading">
+
+        <div>
+          <h2>Explore Genres</h2>
+          <p>Find your next favourite story.</p>
+        </div>
+
+      </div>
+
+      <div id="genreGrid" class="genre-grid"></div>
+
+    </section>
+
+
+    <!-- CURRENTLY AIRING -->
+    <section id="airing" class="section">
+
+      <div class="section-heading">
+
+        <div>
+          <h2>Currently Airing</h2>
+          <p>Anime currently releasing episodes.</p>
+        </div>
+
+      </div>
+
+      <div id="airingGrid" class="anime-grid">
+        <p class="section-message">Loading…</p>
+      </div>
+
+    </section>
+
+
+    <!-- POPULAR ANIME -->
+    <section id="popular" class="section">
+
+      <div class="section-heading">
+
+        <div>
+          <h2>Popular Anime</h2>
+          <p>Popular series across AniList.</p>
+        </div>
+
+      </div>
+
+      <div id="popularGrid" class="anime-grid">
+        <p class="section-message">Loading…</p>
+      </div>
+
+    </section>
+
+
+    <!-- TOP RATED -->
+    <section id="top-rated" class="section">
+
+      <div class="section-heading">
+
+        <div>
+          <h2>Top Rated</h2>
+          <p>Highest-rated anime in the catalogue.</p>
+        </div>
+
+      </div>
+
+      <div id="topratedGrid" class="anime-grid">
+        <p class="section-message">Loading…</p>
+      </div>
+
+    </section>
+
+
+    <!-- COMING SOON -->
+    <section id="upcoming" class="section">
+
+      <div class="section-heading">
+
+        <div>
+          <h2>Coming Soon</h2>
+          <p>Upcoming anime to look forward to.</p>
+        </div>
+
+      </div>
+
+      <div id="upcomingGrid" class="anime-grid">
+        <p class="section-message">Loading…</p>
+      </div>
+
+    </section>
+
+
+    <!-- THIS SEASON -->
+    <section id="seasonal" class="section">
+
+      <div class="section-heading">
+
+        <div>
+          <h2>This Season</h2>
+          <p>Anime from the current release season.</p>
+        </div>
+
+      </div>
+
+      <div id="seasonalGrid" class="anime-grid">
+        <p class="section-message">Loading…</p>
+      </div>
+
+    </section>
+
+
+    <!-- BROWSE & FILTER CATALOGUE -->
+    <section id="catalogue-filters" class="section">
+
+      <div class="section-heading">
+
+        <div>
+          <h2>Browse Anime</h2>
+          <p>Filter the homepage catalogue.</p>
+        </div>
+
+        <button
+          type="button"
+          id="filterToggle"
+          class="secondary-btn"
+          aria-expanded="false"
+        >
+          Advanced filters
+        </button>
+
+      </div>
+
+
+      <div
+        class="category-list"
+        role="group"
+        aria-label="Quick genre filter"
+      >
+
+        <button type="button" class="category-btn active" data-genre="All">
+          All
+        </button>
+
+        <button type="button" class="category-btn" data-genre="Action">
+          Action
+        </button>
+
+        <button type="button" class="category-btn" data-genre="Adventure">
+          Adventure
+        </button>
+
+        <button type="button" class="category-btn" data-genre="Comedy">
+          Comedy
+        </button>
+
+        <button type="button" class="category-btn" data-genre="Drama">
+          Drama
+        </button>
+
+        <button type="button" class="category-btn" data-genre="Fantasy">
+          Fantasy
+        </button>
+
+        <button type="button" class="category-btn" data-genre="Horror">
+          Horror
+        </button>
+
+        <button type="button" class="category-btn" data-genre="Mystery">
+          Mystery
+        </button>
+
+        <button type="button" class="category-btn" data-genre="Psychological">
+          Psychological
+        </button>
+
+        <button type="button" class="category-btn" data-genre="Romance">
+          Romance
+        </button>
+
+        <button type="button" class="category-btn" data-genre="Sci-Fi">
+          Sci-Fi
+        </button>
+
+        <button type="button" class="category-btn" data-genre="Slice of Life">
+          Slice of Life
+        </button>
+
+        <button type="button" class="category-btn" data-genre="Sports">
+          Sports
+        </button>
+
+      </div>
+
+
+      <!-- ADVANCED FILTERS -->
+      <div id="advancedFilters" class="advanced-filter" hidden>
+
+        <div class="filter-row">
+
+          <select id="genreFilter" aria-label="Select genre">
+
+            <option value="">Any genre</option>
+            <option value="Action">Action</option>
+            <option value="Adventure">Adventure</option>
+            <option value="Comedy">Comedy</option>
+            <option value="Drama">Drama</option>
+            <option value="Fantasy">Fantasy</option>
+            <option value="Horror">Horror</option>
+            <option value="Mystery">Mystery</option>
+            <option value="Music">Music</option>
+            <option value="Psychological">Psychological</option>
+            <option value="Romance">Romance</option>
+            <option value="Sci-Fi">Science Fiction</option>
+            <option value="Slice of Life">Slice of Life</option>
+            <option value="Sports">Sports</option>
+            <option value="Thriller">Thriller</option>
+            <option value="Mecha">Mecha</option>
+            <option value="Mahou Shoujo">Mahou Shoujo</option>
+
+          </select>
+
+
+          <select id="yearFilter" aria-label="Select release year">
+
+            <option value="">Any year</option>
+            <option value="2026">2026</option>
+            <option value="2025">2025</option>
+            <option value="2024">2024</option>
+            <option value="2023">2023</option>
+            <option value="2022">2022</option>
+            <option value="2021">2021</option>
+
+          </select>
+
+        </div>
+
+
+        <div class="filter-actions">
+
+          <button
+            type="button"
+            id="applyFilters"
+            class="primary-btn"
+          >
+            Apply
+          </button>
+
+          <button
+            type="button"
+            id="clearFilters"
+            class="secondary-btn"
+          >
+            Clear
+          </button>
+
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+
+    <div class="site-shell">
+
+      <div class="footer-grid">
+
+        <div>
+          <h3>🚀 AniVerse</h3>
+
+          <p>
+            Discover anime, explore new worlds and build your watchlist.
+          </p>
+        </div>
+
+
+        <div>
+          <h4>Anime</h4>
+
+          <a href="#trending">Trending</a>
+          <a href="#popular">Popular</a>
+          <a href="#recently-updated">Recently Updated</a>
+          <a href="#genres">Genres</a>
+        </div>
+
+
+        <div>
+          <h4>Community</h4>
+
+          <a href="community.html">Community</a>
+          <a href="watchlist.html">Watchlist</a>
+          <a href="profile.html">My Profile</a>
+          <a href="leaderboard.html">Leaderboard</a>
+        </div>
+
+
+        <div>
+          <h4>Information</h4>
+
+          <a href="guide.html">Guide</a>
+          <a href="privacy.html">Privacy</a>
+          <a href="terms.html">Terms</a>
+          <a href="copyright.html">Copyright</a>
+        </div>
+
+      </div>
+
+
+      <div class="footer-bottom">
+
+        <p>
+          © 2026 AniVerse. Anime data and schedules are provided by AniList.
+          AniVerse is an independent discovery platform and is not affiliated
+          with anime studios or streaming services.
+        </p>
+
+      </div>
+
+    </div>
+
+  </footer>
+
+
+  <!-- MOBILE BOTTOM NAVIGATION -->
+  <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
+
+    <a href="index.html" class="active">
+      <span>⌂</span>
+      <span>Home</span>
+    </a>
+
+    <a href="catalogue.html">
+      <span>▤</span>
+      <span>Catalogue</span>
+    </a>
+
+    <a href="watchlist.html">
+      <span>♡</span>
+      <span>Watchlist</span>
+    </a>
+
+    <a href="calendar.html">
+      <span>▦</span>
+      <span>Calendar</span>
+    </a>
+
+    <a href="community.html">
+      <span>♧</span>
+      <span>Community</span>
+    </a>
+
+  </nav>
+
+
+  <!-- BACK TO TOP -->
+  <button
+    type="button"
+    id="backToTop"
+    class="back-to-top"
+    aria-label="Back to top"
+    hidden
+  >
+    ↑
+  </button>
+
+
+  <!-- SEARCH MODAL -->
+  <div
+    id="searchModal"
+    class="search-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="searchTitle"
+    hidden
+  >
+
+    <div class="search-panel">
+
+      <div class="search-panel-top">
+
+        <h2 id="searchTitle">Search AniVerse</h2>
+
+        <button
+          type="button"
+          id="searchClose"
+          class="icon-btn"
+          aria-label="Close search"
+        >
+          ✕
+        </button>
+
+      </div>
+
+
+      <input
+        type="search"
+        id="searchInput"
+        placeholder="Search anime by English or Japanese title..."
+        autocomplete="off"
+      />
+
+      <div id="searchResults" class="search-results"></div>
+
+    </div>
+
+  </div>
+
+
+  <!-- JAVASCRIPT -->
+  <script src="watchlist.js" defer></script>
+  <script src="app.js" defer></script>
+
+</body>
+</html>
