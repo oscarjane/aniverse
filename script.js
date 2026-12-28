@@ -171,11 +171,11 @@ function normalize(media, feed) {
   };
 }
 
-function readCached(key) {
+function readCached(key, maxAgeHours = CACHE_HOURS) {
   try {
     const cached = JSON.parse(localStorage.getItem(key) || "null");
     if (!cached || !cached.data || !Array.isArray(cached.data.media)) return null;
-    return (Date.now() - cached.time) / 36e5 < CACHE_HOURS ? cached.data : null;
+    return (Date.now() - cached.time) / 36e5 < maxAgeHours ? cached.data : null;
   } catch {
     return null;
   }
@@ -201,18 +201,45 @@ async function fetchFeedPage(feed, page, genre, filters) {
     minScore: filters.minScore ? Number(filters.minScore) : null
   };
 
-  const response = await fetch(API_URL, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "Accept": "application/json" },
-    body: JSON.stringify({
-      query: buildQuery(feed),
-      variables
-    })
-  });
+  let result;
+  let lastError;
 
-  if (!response.ok) throw new Error("AniList request failed: " + response.status);
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 12000);
 
-  const result = await response.json();
+    try {
+      const response = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify({ query: buildQuery(feed), variables }),
+        signal: controller.signal
+      });
+
+      if (!response.ok) {
+        if ((response.status === 429 || response.status >= 500) && attempt < 3) {
+          throw new Error("Retryable AniList response: " + response.status);
+        }
+        throw new Error("AniList request failed: " + response.status);
+      }
+
+      result = await response.json();
+      break;
+    } catch (error) {
+      lastError = error;
+      if (attempt < 3) {
+        await new Promise(resolve => setTimeout(resolve, attempt * 500));
+      }
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
+  if (!result) throw lastError || new Error("AniList request failed.");
+  if (Array.isArray(result.errors) && result.errors.length) {
+    throw new Error(result.errors[0]?.message || "AniList returned an API error.");
+  }
+
   const pageData = result.data?.Page;
   if (!pageData || !Array.isArray(pageData.media)) throw new Error("No anime data received.");
 
@@ -270,7 +297,20 @@ async function loadFeed(feed, reset = false) {
   } catch (error) {
     if (myToken !== feed.token) return;
     console.error(`AniVerse ${feed.name} error:`, error);
-    feed.error = true;
+    const staleData = cacheable ? readCached(cacheKey, Infinity) : null;
+
+    if (staleData) {
+      const known = new Set(feed.items.map(item => item.id));
+      staleData.media.forEach(media => {
+        if (!known.has(media.id)) feed.items.push(normalize(media, feed));
+      });
+      feed.page = page;
+      feed.hasNext = staleData.hasNext;
+      feed.loaded = true;
+      feed.error = false;
+    } else {
+      feed.error = true;
+    }
 
   } finally {
     if (myToken === feed.token) {
