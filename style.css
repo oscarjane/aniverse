@@ -868,6 +868,24 @@ img {
     scroll-behavior: auto !important;
     transition: none !important;
     animation: none !important;
-  }
+  /* Full-screen phone banner */
+@media (max-width:760px){
+  .spotlight{margin:0 calc(50% - 50vw) 30px;border:0;border-radius:0}
+  .spotlight,.spotlight-slide{min-height:78vh}
+  .spotlight-slide{background-position:center top;align-items:flex-end}
+  .spotlight-copy{width:100%;max-width:none;padding:90px 18px 48px;text-align:center;
+    background:linear-gradient(transparent,var(--bg) 75%)}
+  .spotlight-description{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .spotlight-actions{justify-content:center;gap:8px}
+  .spotlight-arrow{display:none!important}
+  .spotlight-dots{left:50%;transform:translateX(-50%)}
+
+  /* Header: stop the menu being cut off */
+  .navbar{padding:8px 10px!important;gap:4px!important}
+  .brand{font-size:1rem}
+  .search-label{display:none!important}
+  .navbar .search-btn,.navbar .icon-btn,.navbar .menu-btn{
+    width:36px!important;min-width:36px!important;height:36px!important;padding:0!important}
+}
 }
 
