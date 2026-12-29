@@ -226,7 +226,17 @@
       const items = data.Page.media || [];
 
       cache.set(name, items);
-      renderGrid(target, items);
+      const targetId = target || {
+        trending: 'trendingGrid',
+        airing: 'airingGrid',
+        popular: 'popularGrid',
+        toprated: 'topratedGrid',
+        upcoming: 'upcomingGrid'
+      }[name];
+
+      if (targetId) {
+        renderGrid(targetId, items);
+      }
 
       return items;
     } catch (error) {
@@ -267,7 +277,7 @@
     const slides = $('#spotlightSlides');
     const dots = $('#spotlightDots');
 
-    if (!slides || !items.length) return;
+    if (!slides || !items?.length) return;
 
     let index = 0;
     let timer = null;
@@ -754,7 +764,7 @@ function initNavActive() {
 // INITIALIZE ANIVERSE
 // ======================================
 
-function init() {
+async function init() {
   buildGenres();
 
   initSearch();
@@ -764,17 +774,14 @@ function init() {
   initBackTop();
   initNavActive();
 
-  loadFeed('trending');
+  const trending = await loadFeed('trending', 'trendingGrid');
   loadFeed('airing');
   loadFeed('popular');
   loadFeed('toprated');
   loadFeed('upcoming');
 
-  setSpotlight();
+  setSpotlight(trending);
   loadRecentlyUpdated();
-
-  const currentSeason = seasonFor(new Date());
-  loadFeed('seasonal', currentSeason);
 }
 
 // ======================================
